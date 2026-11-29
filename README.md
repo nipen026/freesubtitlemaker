@@ -7,8 +7,8 @@ index.html (editor + landing page), about.html, privacy.html, terms.html, contac
 site.css, logo.svg, favicon.svg, og-image.png, robots.txt, sitemap.xml, ads.txt
 
 ## Before going live (find and replace in all files)
-1. `https://freesubtitlemaker.com` -> your domain, e.g. `https://www.yourdomain.com`
-2. `contact@freesubtitlemaker.com` -> your contact email
+1. Site URL is `https://nipen026.github.io/freesubtitlemaker` while testing. After buying the domain, replace it with `https://freesubtitlemaker.com` in all files.
+2. `contact@freesubtitlemaker.com` works only after the domain and email forwarding are set up.
 3. After AdSense approval: `ca-pub-XXXXXXXXXXXXXXXX` -> your publisher ID (index.html, all pages' meta tag),
    `pub-XXXXXXXXXXXXXXXX` in ads.txt, and the ad slot IDs `1111111111` / `2222222222` in index.html.
    Ads only load when a real ID is set; until then a dashed "Ad space" box shows.
