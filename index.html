@@ -194,8 +194,8 @@ footer a{color:var(--ink)}
         <label>Spoken language<select id="lang"></select></label>
         <label>Quality<select id="model">
           <option value="onnx-community/whisper-tiny">Fast (40 MB, rough)</option>
-          <option value="onnx-community/whisper-base" selected>Balanced (80 MB)</option>
-          <option value="onnx-community/whisper-small">Best for Gujarati and Hindi (250 MB)</option>
+          <option value="onnx-community/whisper-base">Balanced (80 MB)</option>
+          <option value="onnx-community/whisper-small" selected>Best, recommended for Hindi and Gujarati (250 MB)</option>
         </select></label>
         <label>Subtitles in<select id="task"><option value="transcribe">Same language as spoken</option><option value="translate">English (translate)</option></select></label>
         <label>&nbsp;<button id="bGen" class="pri" disabled>Make subtitles</button></label>
@@ -203,6 +203,7 @@ footer a{color:var(--ink)}
       <div class="bar"><i id="prog"></i></div>
       <div class="msg" id="aiMsg">Open a video to start. The AI runs on your computer, so your video is never uploaded.</div>
       <div class="msg" id="mdlMsg"></div>
+      <div class="msg" id="tipMsg"></div>
     </div>
     <div class="card ai">
       <h2><span class="num">2</span>Download</h2>
@@ -549,6 +550,15 @@ const ro=new ResizeObserver(draw);ro.observe(fig);
 /* ---------- Whisper (transformers.js in a worker) ---------- */
 const LANGS=[['','Detect automatically'],['gujarati','Gujarati'],['hindi','Hindi'],['english','English'],['marathi','Marathi'],['bengali','Bengali'],['tamil','Tamil'],['telugu','Telugu'],['kannada','Kannada'],['malayalam','Malayalam'],['punjabi','Punjabi'],['urdu','Urdu'],['nepali','Nepali'],['arabic','Arabic'],['spanish','Spanish'],['french','French'],['german','German'],['portuguese','Portuguese'],['russian','Russian'],['japanese','Japanese'],['korean','Korean'],['chinese','Chinese'],['indonesian','Indonesian'],['turkish','Turkish']];
 $('lang').innerHTML=LANGS.map(([v,n])=>`<option value="${v}">${n}</option>`).join('');
+const SKEY='fsm-ai-settings';
+try{const st=JSON.parse(localStorage.getItem(SKEY)||'{}');for(const k of ['lang','model','task'])if(st[k]!=null&&[...$(k).options].some(o=>o.value===st[k]))$(k).value=st[k]}catch(e){}
+function tip(){const l=$('lang').value,m=$('model').value,t=$('task').value,out=[];
+  if(!l)out.push('Tip: choose the spoken language (for example Hindi). Auto-detect often picks the wrong language on short clips and Shorts with music.');
+  if(['hindi','gujarati','marathi','bengali','tamil','telugu','kannada','malayalam','punjabi','urdu','nepali'].includes(l)&&!m.endsWith('small'))out.push('Tip: for Indian languages pick “Best” quality; the smaller ones make many mistakes.');
+  if(t==='translate')out.push('Note: “English (translate)” turns the speech into English subtitles. Pick “Same language as spoken” to get Hindi words.');
+  $('tipMsg').textContent=out.join(' ');$('tipMsg').className='msg'+(out.length?' err':'')}
+for(const k of ['lang','model','task'])$(k).addEventListener('change',()=>{try{localStorage.setItem(SKEY,JSON.stringify({lang:$('lang').value,model:$('model').value,task:$('task').value}))}catch(e){}tip()});
+tip();
 const CDN='https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2';
 /* engine runs either inside a worker or on the page; st keeps the loaded model */
 async function ENGINE(T,st,data,post){
@@ -598,7 +608,11 @@ function onEngine(m){
     ticker=setInterval(()=>{const sec=(Date.now()-t0)/1000,p=Math.min(95,sec/est*100);setProg(p);
       say(`Step 2 of 2: Listening and writing subtitles… about ${p.toFixed(0)}% done${sec>est?' (almost there)':''}. You can keep editing other things.`)},700)}
   if(m.type==='done'){clearInterval(ticker);setProg(100);const nc=toCues(m.chunks);snap();cues=nc;sel=-1;changed();
-    say(nc.length?`Done! ${nc.length} subtitle lines in ${Math.round((Date.now()-started)/1000)} seconds. Play the video to check them, fix any words, then download.`:'No speech was found in this video.',nc.length?'ok':'');finish();modelNote()}
+    const all=nc.map(c=>c.t).join(' '),L=$('lang').value;let warn='';
+    if(L==='hindi'&&/[؀-ۿ]/.test(all)&&!/[ऀ-ॿ]/.test(all))warn=' The text came out in Urdu script. Choose Hindi as the language and “Best” quality, then try again.';
+    else if(L==='hindi'&&!/[ऀ-ॿ]/.test(all)&&$('task').value==='transcribe')warn=' The text is not in Hindi letters. Check that the language is Hindi and use “Best” quality.';
+    else if(L==='gujarati'&&!/[઀-૿]/.test(all)&&$('task').value==='transcribe')warn=' The text is not in Gujarati letters. Check that the language is Gujarati and use “Best” quality.';
+    say(nc.length?`Done! ${nc.length} subtitle lines in ${Math.round((Date.now()-started)/1000)} seconds. Play the video to check them, fix any words, then download.${warn}`:'No speech was found in this video.',nc.length&&!warn?'ok':(warn?'err':''));finish();modelNote()}
   if(m.type==='error'){clearInterval(ticker);const net=/fetch|network|Failed|CSP|Content Security|import/i.test(m.msg);
     if(preloading){preloading=false;if(worker){worker.terminate();worker=null}if(pendingRun){pendingRun=false;return fail(net?'Could not download the AI. Check your internet connection and try again.':'Something went wrong while starting the AI: '+m.msg)}return}
     fail(net?'Could not download the AI. Check your internet connection and try again.':'Something went wrong while making subtitles: '+m.msg)}}
@@ -626,7 +640,9 @@ $('bGen').onclick=async()=>{if(busy||!pcm)return;
   sendJob()};
 function finish(){busy=false;$('bGen').disabled=!pcm;$('bGen').textContent='Make subtitles'}
 function fail(msg){say(msg,'err');setProg(0);clearInterval(ticker);if(worker){worker.terminate();worker=null;loadedModel=''}finish()}
-function toCues(chunks){const out=[];chunks.forEach((ch,i)=>{let [s,e]=ch.timestamp;const t=(ch.text||'').trim();if(!t)return;
+const NOISE=/^[\s\[\(（【♪♫*~\-–—.]*(music|संगीत|संगीतः|म्यूजिक|મ્યુઝિક|સંગીત|applause|तालियाँ|laughter|हंसी|silence|blank_audio|inaudible|no speech|♪|♫)?[\s\]\)）】♪♫*~\-–—.]*$/i;
+function toCues(chunks){const out=[];let last='',rep=0;chunks.forEach((ch,i)=>{let [s,e]=ch.timestamp;const t=(ch.text||'').trim();if(!t||NOISE.test(t))return;
+  if(t===last){if(++rep>=1)return}else{last=t;rep=0}
   if(e==null)e=chunks[i+1]?.timestamp[0]??duration??s+3;if(e<=s)e=s+1;
   if(t.length<=84){out.push({s,e,t});return}
   const words=t.split(/\s+/),parts=[];let p='';for(const w of words){if((p+' '+w).trim().length>42&&p){parts.push(p);p=w}else p=(p+' '+w).trim()}if(p)parts.push(p);
