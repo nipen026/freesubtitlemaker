@@ -299,7 +299,7 @@ const vid=$('vid'), list=$('list'), cv=$('cv'), fig=$('fig');
 const KEY='subtitle-studio-v1';
 const probe=document.createElement('i');probe.style.display='none';document.body.append(probe);
 function col(v){probe.style.color=`var(${v})`;return getComputedStyle(probe).color}
-let cues=[], sel=-1, undo=[], redo=[], peaks=null, pcm=null, duration=0, mediaName='subtitles', viewStart=0;
+let mediaKey='', cues=[], sel=-1, undo=[], redo=[], peaks=null, pcm=null, duration=0, mediaName='subtitles', viewStart=0;
 let pps=+$('zoom').value; // pixels per second
 
 /* ---------- time helpers ---------- */
@@ -311,7 +311,12 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 /* ---------- state, undo, save ---------- */
 function snap(){undo.push(JSON.stringify(cues));if(undo.length>200)undo.shift();redo=[]}
 let saveT;
-function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify({cues,mediaName}));$('stat').textContent='Saved in this browser '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}catch(e){$('stat').textContent='Could not save in this browser'}},400)}
+const PKEY='fsm-projects';let noteUntil=0;
+function projects(){try{return JSON.parse(localStorage.getItem(PKEY)||'{}')}catch(e){return{}}}
+function storeProject(){if(!mediaKey)return;const all=projects();if(cues.length)all[mediaKey]={name:mediaName,cues:cues.map(c=>({s:c.s,e:c.e,t:c.t})),at:Date.now()};else delete all[mediaKey];
+  const ks=Object.keys(all).sort((a,b)=>all[b].at-all[a].at);ks.slice(30).forEach(k=>delete all[k]);localStorage.setItem(PKEY,JSON.stringify(all))}
+function saveNow(){clearTimeout(saveT);try{localStorage.setItem(KEY,JSON.stringify({cues,mediaName,mediaKey}));storeProject();if(Date.now()>noteUntil)$('stat').textContent='Saved in this browser '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}catch(e){$('stat').textContent='Could not save in this browser'}}
+function save(){clearTimeout(saveT);saveT=setTimeout(saveNow,400)}
 function sortCues(){cues.sort((a,b)=>a.s-b.s)}
 function changed(rebuild=true){sortCues();if(rebuild)render();draw();overlay();save()}
 
@@ -388,7 +393,13 @@ async function loadMedia(file){
   if(!file)return;const url=URL.createObjectURL(file);
   $('aiMsg').classList.remove('err');$('aiMsg').textContent='Checking video length…';$('bGen').disabled=true;
   const d=await mediaDur(url);if(overLimit(d)){URL.revokeObjectURL(url);return}
-  mediaName=file.name.replace(/\.[^.]+$/,'')||'subtitles';
+  saveNow();
+  const newKey=file.name+'|'+file.size;
+  if(newKey!==mediaKey){const prev=projects()[newKey];const had=cues.length;
+    if(had||prev){snap();cues=prev?prev.cues.map(c=>({s:c.s,e:c.e,t:String(c.t||'')})):[];sel=-1}
+    mediaKey=newKey;mediaName=file.name.replace(/\.[^.]+$/,'')||'subtitles';render();draw();overlay();
+    noteUntil=Date.now()+8000;$('stat').textContent=prev?`Loaded your ${cues.length} saved lines for this video`:had?'New video, new empty subtitle list. Your earlier lines are saved and come back if you open that video again.':'New video';}
+  else mediaName=file.name.replace(/\.[^.]+$/,'')||'subtitles';
   vid.src=url;$('drop').classList.add('hide');peaks=null;pcm=null;draw();
   $('aiMsg').textContent='Reading audio…';
   try{const buf=await file.arrayBuffer();const ac=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,16000);
@@ -622,7 +633,7 @@ function toCues(chunks){const out=[];chunks.forEach((ch,i)=>{let [s,e]=ch.timest
   const tot=parts.reduce((a,x)=>a+x.length,0);let cs=s;parts.forEach(x=>{const d=(e-s)*x.length/tot;out.push({s:cs,e:cs+d,t:x});cs+=d})});return out}
 
 /* ---------- restore ---------- */
-try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&Array.isArray(d.cues)){cues=d.cues.filter(c=>typeof c.s==='number'&&typeof c.e==='number').map(c=>({s:c.s,e:c.e,t:String(c.t||'')}));mediaName=d.mediaName||mediaName;
+try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&Array.isArray(d.cues)){cues=d.cues.filter(c=>typeof c.s==='number'&&typeof c.e==='number').map(c=>({s:c.s,e:c.e,t:String(c.t||'')}));mediaName=d.mediaName||mediaName;mediaKey=d.mediaKey||'';
   if(cues.length)$('stat').textContent=`Restored ${cues.length} lines from last session`}}catch(e){}
 /* ---------- ads (load only once a real AdSense ID is set) ---------- */
 $('yr').textContent=new Date().getFullYear();
