@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Free Subtitle Maker">
+  <rect x="2" y="6" width="60" height="46" rx="10" fill="#c8371e"/>
+  <path d="M22 52 L22 62 L33 52 Z" fill="#c8371e"/>
+  <rect x="11" y="30" width="34" height="6" rx="3" fill="#fff"/>
+  <rect x="11" y="40" width="42" height="6" rx="3" fill="#fff" opacity=".8"/>
+  <path d="M26 14 L40 22 L26 30 Z" fill="#fff" transform="translate(0,-3) scale(1)" opacity=".95"/>
+</svg>

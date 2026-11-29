@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Subtitle Maker: Auto Generate and Edit Subtitles Online (SRT, VTT)</title>
+<meta name="description" content="Make subtitles for free in your browser. Auto-generate subtitles with AI (Gujarati, Hindi, English and 90+ languages), edit timings on a waveform, and download SRT, VTT or ASS. No sign-up, no upload.">
+<link rel="canonical" href="https://freesubtitlemaker.com/">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#c8371e">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="og-image.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Free Subtitle Maker">
+<meta property="og:title" content="Free Subtitle Generator: Auto and Manual Subtitles Online">
+<meta property="og:description" content="Auto-generate and edit subtitles in your browser. Gujarati, Hindi, English and 90+ languages. Export SRT, VTT, ASS. Free, no sign-up.">
+<meta property="og:url" content="https://freesubtitlemaker.com/">
+<meta property="og:image" content="https://freesubtitlemaker.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="google-adsense-account" content="ca-pub-XXXXXXXXXXXXXXXX">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"WebApplication","name":"Free Subtitle Maker","url":"https://freesubtitlemaker.com/","applicationCategory":"MultimediaApplication","operatingSystem":"Any (web browser)","inLanguage":"en","description":"Free online subtitle generator and editor. Auto-generate subtitles with AI speech recognition and edit them manually. Export SRT, VTT and ASS.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Automatic subtitles with Whisper AI","Manual subtitle editor with waveform timeline","SRT, VTT and ASS export","Gujarati, Hindi, English and 90+ languages","Videos up to 1 hour 30 minutes"]},
+{"@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Is Free Subtitle Maker free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Free Subtitle Maker is free for videos up to 1 hour 30 minutes. There is no sign-up and no watermark."}},
+{"@type":"Question","name":"Can it make Gujarati or Hindi subtitles?","acceptedAnswer":{"@type":"Answer","text":"Yes. Choose Gujarati or Hindi as the language and the Small model for the best accuracy, then correct any mistakes in the editor."}},
+{"@type":"Question","name":"Is my video uploaded to a server?","acceptedAnswer":{"@type":"Answer","text":"No. The video stays on your device. Speech recognition runs inside your browser."}},
+{"@type":"Question","name":"Which subtitle formats can I download?","acceptedAnswer":{"@type":"Answer","text":"SRT, WebVTT (VTT), ASS and plain text. You can also import existing SRT or VTT files to edit them."}}
+]}]}
+</script>
+<script>
+/* Ads: replace both values below with your AdSense publisher ID and slot IDs after approval. */
+window.ADSENSE_CLIENT='ca-pub-XXXXXXXXXXXXXXXX';
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&family=Noto+Sans+Gujarati:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm, precise editing desk; tool first, no decoration.
+   IDEA: a film editor's bench: monitor on the left, cue sheet on the right, timeline strip below.
+   PICTURE: the working editor itself, video monitor with live subtitle and waveform with cue blocks.
+   COLOUR and TYPE: stone paper or graphite night, brick red accent, Schibsted Grotesk (+ Noto Sans Gujarati).
+   LAYOUT: two columns above 900px, timeline band full width; stacks to monitor, controls, cues on phones. */
+:root{color-scheme:light dark;
+--bg:light-dark(#e7e4df,#151413);--panel:light-dark(#fff,#1f1d1b);--ink:light-dark(#151413,#ece8e2);
+--mute:light-dark(#5f5a54,#a39d95);--line:light-dark(#d3cec7,#34312d);--acc:#c8371e;--acc2:light-dark(#f6ddd6,#3a1d17);
+--wave:light-dark(#9b948b,#5b5650);--cue:light-dark(rgba(200,55,30,.18),rgba(232,90,60,.25))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk","Noto Sans Gujarati",system-ui,sans-serif;overflow-x:clip}
+button,select,input,textarea{font:inherit;color:inherit}
+button,.btn{min-height:40px;padding:0 14px;border:1px solid var(--line);background:var(--panel);border-radius:8px;cursor:pointer;font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+button:hover,.btn:hover{border-color:var(--ink)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+select,input[type=text],input[type=number]{min-height:40px;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:0 10px;font-size:16px}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px max(2vw,12px);border-bottom:1px solid var(--line)}
+header h1{font-size:22px;font-weight:800;margin:0 12px 0 0;letter-spacing:-.01em}
+header .sp{flex:1}
+.stat{font-size:13px;color:var(--mute)}
+main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;padding:14px max(2vw,12px)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.mon{position:relative;background:#000;border-radius:12px;overflow:hidden;aspect-ratio:16/9;display:grid;place-items:center}
+.mon video{width:100%;height:100%;object-fit:contain;display:block}
+.ov{position:absolute;left:5%;right:5%;bottom:16%;text-align:center;pointer-events:none}
+.ov span{background:rgba(0,0,0,.62);color:#fff;font-size:clamp(15px,2.4vw,26px);line-height:1.3;padding:2px 10px;border-radius:4px;white-space:pre-wrap;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.drop{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#ddd;padding:20px;cursor:pointer}
+.drop b{display:block;font-size:22px;color:#fff;margin-bottom:4px}
+.drop.hide{display:none}
+.mon.over{outline:3px dashed var(--acc);outline-offset:-8px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ai{padding:14px;margin-top:12px}
+.ai h2,.cues h2{font-size:17px;margin:0 0 8px;font-weight:800}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row label{font-size:13px;color:var(--mute);display:grid;gap:2px}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+.msg{font-size:14px;color:var(--mute);margin-top:6px;min-height:1.5em}
+.msg.err{color:var(--acc)}
+.cues{display:flex;flex-direction:column;max-height:calc(100vh - 120px);min-height:420px}
+.cues .hd{padding:12px 14px 8px;border-bottom:1px solid var(--line)}
+.list{overflow:auto;flex:1;padding:6px}
+.cue{display:grid;grid-template-columns:34px minmax(0,1fr);gap:4px 8px;padding:8px;border-radius:8px;border:1px solid transparent}
+.cue.on{background:var(--acc2);border-color:var(--acc)}
+.cue.sel{border-color:var(--ink)}
+.cue .n{font-size:13px;color:var(--mute);padding-top:9px;text-align:right}
+.cue .tm{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.cue .tm input{width:132px;min-height:34px;font-size:14px;font-family:ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums;padding:0 6px}
+.cue .tm button{min-height:34px;padding:0 8px;font-size:13px}
+.cue .tm .dur{font-size:12px;color:var(--mute);white-space:nowrap}
+.cue textarea{grid-column:2;width:100%;min-height:52px;resize:vertical;border:1px solid var(--line);background:transparent;border-radius:8px;padding:6px 8px;font-size:16px;line-height:1.35}
+.cue .warn{grid-column:2;font-size:12px;color:var(--acc)}
+.empty{padding:28px 16px;color:var(--mute);text-align:center}
+.tl{margin:0 max(2vw,12px) 14px;padding:10px}
+.tl .row{justify-content:space-between}
+.fig{position:relative;height:150px;margin-top:8px;border-radius:8px;overflow:hidden;background:light-dark(#f4f2ee,#191816);touch-action:none}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.keys{font-size:13px;color:var(--mute);padding:0 max(2vw,12px) 24px}
+kbd{font:12px ui-monospace,monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:var(--panel)}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;place-items:center;z-index:9;padding:16px}
+.dlg.open{display:grid}
+.dlg .card{width:min(640px,100%);padding:16px}
+.dlg textarea{width:100%;height:300px;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--line);border-radius:8px;padding:8px;background:transparent}
+.hidden{display:none!important}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}.cues{max-height:70vh}}
+@media(max-width:600px){header h1{font-size:19px;width:100%}.cue .tm input{width:120px;font-size:13px}.fig{height:120px}}
+.nav{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;padding:10px max(2vw,12px);background:var(--panel);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:20px;color:var(--ink);text-decoration:none;margin-right:auto}
+.brand img{width:30px;height:30px}
+.nav a:not(.brand){color:var(--mute);text-decoration:none;font-weight:600;font-size:15px;padding:8px 0}
+.nav a:hover{color:var(--ink)}
+.intro{padding:14px max(2vw,12px) 0;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline}
+.intro h1{font-size:clamp(22px,3vw,32px);line-height:1.1;margin:0;letter-spacing:-.015em;text-wrap:balance}
+.intro p{margin:0;color:var(--mute);font-size:15px}
+.badge{display:inline-block;background:var(--acc2);color:var(--ink);border:1px solid var(--acc);border-radius:999px;padding:2px 10px;font-size:13px;font-weight:600;white-space:nowrap}
+.ad{margin:8px max(2vw,12px) 18px;min-height:110px;display:grid;place-items:center;position:relative}
+.ad>span{position:absolute;top:-2px;left:0;font-size:11px;color:var(--mute)}
+.ad ins{width:100%}
+.ad.ph{border:1px dashed var(--line);border-radius:10px;color:var(--mute);font-size:13px}
+.ad.ph::after{content:"Ad space (shows after AdSense approval)"}
+.seo{padding:clamp(24px,4vw,56px) max(5vw,16px);background:var(--panel);border-top:1px solid var(--line)}
+.seo .in{max-width:1080px;margin:0 auto}
+.seo h2{font-size:clamp(24px,3vw,34px);line-height:1.1;margin:0 0 14px;text-wrap:balance}
+.seo h3{font-size:18px;margin:0 0 6px}
+.seo p,.seo li{max-width:68ch;color:var(--ink)}
+.steps,.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:18px;margin:0 0 36px;padding:0;list-style:none}
+.steps li{border-top:3px solid var(--acc);padding-top:10px}
+.steps b{display:block;font-size:30px;color:var(--acc);line-height:1}
+.feat li{padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+details{border-bottom:1px solid var(--line);padding:12px 0;max-width:80ch}
+summary{font-weight:700;cursor:pointer;font-size:17px;min-height:28px}
+footer{padding:24px max(5vw,16px);display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
+footer a{color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<nav class="nav" aria-label="Main">
+  <a class="brand" href="./"><img src="logo.svg" alt="" width="30" height="30">Free Subtitle Maker</a>
+  <a href="#how">How it works</a><a href="#faq">FAQ</a><a href="about.html">About</a><a href="contact.html">Contact</a>
+</nav>
+<div class="intro">
+  <h1>Free subtitle generator: auto and manual</h1>
+  <p>AI subtitles in Gujarati, Hindi, English and 90+ languages. Your video never leaves your device.</p>
+  <span class="badge">Free: videos up to 1 h 30 min</span>
+</div>
+<header>
+  <label class="btn" for="fMedia">Open video</label>
+  <input id="fMedia" type="file" accept="video/*,audio/*" class="hidden">
+  <label class="btn" for="fSub">Import SRT/VTT</label>
+  <input id="fSub" type="file" accept=".srt,.vtt,text/plain" class="hidden">
+  <select id="fmt" aria-label="Export format"><option value="srt">SRT</option><option value="vtt">VTT</option><option value="ass">ASS</option><option value="txt">Plain text</option></select>
+  <button id="bExport" class="pri">Download</button>
+  <button id="bCopy">Copy</button>
+  <span class="sp"></span>
+  <span class="stat" id="stat">Nothing saved yet</span>
+</header>
+
+<main>
+  <section>
+    <div class="mon" id="mon">
+      <video id="vid" controls playsinline></video>
+      <div class="ov"><span id="ovText" class="hidden"></span></div>
+      <div class="drop" id="drop"><div><b>Drop a video or audio file here</b>or click to choose one. The file stays on your computer.</div></div>
+    </div>
+    <div class="tools">
+      <button id="bAdd" title="Ctrl+Enter">+ Line at playhead</button>
+      <button id="bSplit" title="Ctrl+K">Split at playhead</button>
+      <button id="bMerge" title="Ctrl+M">Merge with next</button>
+      <button id="bDel" title="Ctrl+Delete">Delete line</button>
+      <button id="bUndo" title="Ctrl+Z">Undo</button>
+      <button id="bRedo" title="Ctrl+Shift+Z">Redo</button>
+    </div>
+    <div class="card ai">
+      <h2>Auto-generate with Whisper</h2>
+      <div class="row">
+        <label>Language<select id="lang"></select></label>
+        <label>Model<select id="model">
+          <option value="onnx-community/whisper-tiny">Tiny, fastest (≈40 MB)</option>
+          <option value="onnx-community/whisper-base" selected>Base, balanced (≈80 MB)</option>
+          <option value="onnx-community/whisper-small">Small, best for Gujarati/Hindi (≈250 MB)</option>
+        </select></label>
+        <label>Task<select id="task"><option value="transcribe">Transcribe</option><option value="translate">Translate to English</option></select></label>
+        <label>&nbsp;<button id="bGen" class="pri" disabled>Generate</button></label>
+      </div>
+      <div class="bar"><i id="prog"></i></div>
+      <div class="msg" id="aiMsg">Open a video first. Speech recognition runs in your browser; the model downloads once and is cached.</div>
+    </div>
+  </section>
+
+  <section class="card cues">
+    <div class="hd">
+      <h2>Subtitle lines <span class="stat" id="count"></span></h2>
+      <div class="row">
+        <label>Shift all (s)<input type="number" id="shift" step="0.1" value="0.5" style="width:90px"></label>
+        <label>&nbsp;<span class="row"><button id="bEarlier">Earlier</button><button id="bLater">Later</button></span></label>
+        <label>&nbsp;<button id="bClear">Clear all</button></label>
+      </div>
+    </div>
+    <div class="list" id="list"></div>
+  </section>
+</main>
+
+<section class="card tl">
+  <div class="row">
+    <span class="stat" id="tcode">00:00:00.000</span>
+    <label class="row stat">Zoom <input type="range" id="zoom" min="10" max="400" value="80" style="width:160px"></label>
+  </div>
+  <div class="fig" id="fig"><canvas id="cv"></canvas></div>
+</section>
+
+<p class="keys">Shortcuts: <kbd>Ctrl</kbd>+<kbd>Space</kbd> play/pause · <kbd>Ctrl</kbd>+<kbd>Enter</kbd> new line · <kbd>Ctrl</kbd>+<kbd>[</kbd> / <kbd>]</kbd> set start/end of selected line to playhead · <kbd>Ctrl</kbd>+<kbd>K</kbd> split · <kbd>Ctrl</kbd>+<kbd>M</kbd> merge · <kbd>Alt</kbd>+<kbd>←</kbd>/<kbd>→</kbd> seek 1s · On the timeline drag a block to move it, drag its edges to retime, scroll to pan, Ctrl+scroll to zoom.</p>
+
+<div class="ad" data-slot="1111111111"><span>Advertisement</span></div>
+
+<section class="seo" id="how"><div class="in">
+  <h2>How to add subtitles to a video for free</h2>
+  <ol class="steps">
+    <li><b>1</b><h3>Open your video</h3><p>Drop an MP4, MOV, WebM, MP3 or WAV file into the editor. Nothing is uploaded; the file is read by your browser.</p></li>
+    <li><b>2</b><h3>Auto-generate or type</h3><p>Pick the spoken language and press Generate to create subtitles with Whisper AI, or add lines by hand at the playhead.</p></li>
+    <li><b>3</b><h3>Fix and download</h3><p>Correct the words, drag blocks on the waveform to fix timing, then download SRT, VTT or ASS for YouTube, Instagram, Premiere Pro or VLC.</p></li>
+  </ol>
+  <h2>Everything you need to make subtitles</h2>
+  <ul class="feat">
+    <li><h3>AI subtitle generator</h3>Speech-to-text with OpenAI's Whisper model, running in your browser. It can also translate speech to English subtitles.</li>
+    <li><h3>Gujarati and Hindi subtitles</h3>Works with Gujarati, Hindi, Marathi, Tamil, Telugu, Bengali, Punjabi, Urdu, English and many more languages.</li>
+    <li><h3>Subtitle editor</h3>Edit text and times, split and merge lines, shift all timings, undo and redo, and preview the subtitle on the video.</li>
+    <li><h3>Waveform timeline</h3>See where speech starts and stops, then drag a subtitle block or its edges to sync it exactly.</li>
+    <li><h3>SRT, VTT and ASS</h3>Download standard subtitle files, or import an existing SRT or VTT to fix it.</li>
+    <li><h3>Private by design</h3>No sign-up and no upload. Your work is saved in this browser automatically.</li>
+  </ul>
+</div></section>
+<div class="ad" data-slot="2222222222"><span>Advertisement</span></div>
+<section class="seo" id="faq"><div class="in">
+  <h2>Questions people ask</h2>
+  <details><summary>Is Free Subtitle Maker really free?</summary><p>Yes. It is free for videos up to 1 hour 30 minutes, with no sign-up and no watermark. Longer videos can be split into parts.</p></details>
+  <details><summary>Can it make Gujarati or Hindi subtitles?</summary><p>Yes. Choose the language and the Small model for the best accuracy. AI subtitles are a first draft, so read them once and fix any mistakes.</p></details>
+  <details><summary>Is my video uploaded anywhere?</summary><p>No. The video stays on your device. Only the speech model is downloaded once from Hugging Face and then cached by your browser.</p></details>
+  <details><summary>How long does auto-generate take?</summary><p>It depends on your computer. With a recent graphics card (WebGPU) it is usually faster than the video's length; on older laptops a long video can take a while, so try the Tiny or Base model first.</p></details>
+  <details><summary>Which formats can I download?</summary><p>SRT, WebVTT (VTT), ASS and plain text. SRT works on YouTube, Facebook, Premiere Pro, DaVinci Resolve and VLC.</p></details>
+  <details><summary>How do I put subtitles on YouTube?</summary><p>Download the SRT file, open YouTube Studio, choose Subtitles for your video, then Upload file and pick the SRT.</p></details>
+</div></section>
+<footer>
+  <span>© <span id="yr">2026</span> Free Subtitle Maker</span>
+  <a href="about.html">About</a><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms</a><a href="contact.html">Contact</a>
+</footer>
+
+<div class="dlg" id="dlg"><div class="card">
+  <h2 style="margin:0 0 8px;font-size:17px">Copy your subtitles</h2>
+  <textarea id="dlgText" readonly></textarea>
+  <div class="row" style="margin-top:10px"><button id="dlgCopy" class="pri">Copy to clipboard</button><button id="dlgClose">Close</button><span class="stat" id="dlgMsg"></span></div>
+</div></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const vid=$('vid'), list=$('list'), cv=$('cv'), fig=$('fig');
+const KEY='subtitle-studio-v1';
+const probe=document.createElement('i');probe.style.display='none';document.body.append(probe);
+function col(v){probe.style.color=`var(${v})`;return getComputedStyle(probe).color}
+let cues=[], sel=-1, undo=[], redo=[], peaks=null, pcm=null, duration=0, mediaName='subtitles', viewStart=0;
+let pps=+$('zoom').value; // pixels per second
+
+/* ---------- time helpers ---------- */
+const pad=(n,l=2)=>String(n).padStart(l,'0');
+function fmt(t,sep='.'){t=Math.max(0,t||0);const ms=Math.round(t*1000),h=Math.floor(ms/3600000),m=Math.floor(ms/60000)%60,s=Math.floor(ms/1000)%60;return `${pad(h)}:${pad(m)}:${pad(s)}${sep}${pad(ms%1000,3)}`}
+function parseT(str){str=String(str).trim().replace(',','.');const p=str.split(':').map(Number);if(p.some(isNaN))return null;let t=0;for(const x of p)t=t*60+x;return t}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- state, undo, save ---------- */
+function snap(){undo.push(JSON.stringify(cues));if(undo.length>200)undo.shift();redo=[]}
+let saveT;
+function save(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify({cues,mediaName}));$('stat').textContent='Saved in this browser '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}catch(e){$('stat').textContent='Could not save in this browser'}},400)}
+function sortCues(){cues.sort((a,b)=>a.s-b.s)}
+function changed(rebuild=true){sortCues();if(rebuild)render();draw();overlay();save()}
+
+/* ---------- cue list ---------- */
+function render(){
+  $('count').textContent=cues.length?`(${cues.length})`:'';
+  if(!cues.length){list.innerHTML='<div class="empty">No lines yet. Press “+ Line at playhead”, import an SRT, or auto-generate.</div>';return}
+  list.innerHTML=cues.map((c,i)=>`<div class="cue" data-i="${i}">
+    <div class="n">${i+1}</div>
+    <div class="tm"><input type="text" data-f="s" aria-label="Start time" value="${fmt(c.s)}"><button data-a="s" title="Set start to playhead">⇤</button>
+    <input type="text" data-f="e" aria-label="End time" value="${fmt(c.e)}"><button data-a="e" title="Set end to playhead">⇥</button>
+    <button data-a="play" title="Play this line">▶</button><span class="dur"></span></div>
+    <textarea data-f="t" aria-label="Line ${i+1} text"></textarea><div class="warn"></div></div>`).join('');
+  list.querySelectorAll('.cue').forEach(el=>{const c=cues[+el.dataset.i];el.querySelector('textarea').value=c.t;meta(el,c)});
+  markActive(true);
+}
+function meta(el,c){const d=c.e-c.s,cps=d>0?c.t.replace(/\s/g,'').length/d:0;el.querySelector('.dur').textContent=d.toFixed(2)+'s';
+  el.querySelector('.warn').textContent=d<=0?'End must be after start':cps>21?`Fast to read: ${cps.toFixed(0)} characters per second`:''}
+list.addEventListener('focusin',e=>{const el=e.target.closest('.cue');if(el){sel=+el.dataset.i;markActive(false);draw()}});
+list.addEventListener('input',e=>{const el=e.target.closest('.cue');if(!el||e.target.dataset.f!=='t')return;const c=cues[+el.dataset.i];
+  if(!c._typing){snap();c._typing=true;setTimeout(()=>delete c._typing,1500)}c.t=e.target.value;meta(el,c);overlay();draw();save()});
+list.addEventListener('change',e=>{const f=e.target.dataset.f;if(f!=='s'&&f!=='e')return;const i=+e.target.closest('.cue').dataset.i,v=parseT(e.target.value);
+  if(v==null){e.target.value=fmt(cues[i][f]);return}snap();cues[i][f]=v;const c=cues[i];changed();sel=cues.indexOf(c);markActive(false)});
+list.addEventListener('click',e=>{const b=e.target.closest('button');const el=e.target.closest('.cue');if(!el)return;const i=+el.dataset.i,c=cues[i];sel=i;
+  if(!b){if(e.target.tagName!=='INPUT'&&e.target.tagName!=='TEXTAREA')seek(c.s);markActive(false);draw();return}
+  const a=b.dataset.a;if(a==='play'){seek(c.s);playUntil=c.e;vid.play().catch(()=>{});return}
+  snap();c[a]=vid.currentTime;changed();sel=cues.indexOf(c);markActive(false)});
+let playUntil=null;
+function markActive(scroll){const t=vid.currentTime;list.querySelectorAll('.cue').forEach(el=>{const i=+el.dataset.i,c=cues[i];
+  const on=c&&t>=c.s&&t<c.e;if(on&&!el.classList.contains('on')&&scroll&&!vid.paused&&!list.contains(document.activeElement))el.scrollIntoView({block:'nearest'});
+  el.classList.toggle('on',on);el.classList.toggle('sel',i===sel)})}
+function overlay(){const t=vid.currentTime,c=cues.find(c=>t>=c.s&&t<c.e),o=$('ovText');if(c&&c.t.trim()){o.textContent=c.t;o.classList.remove('hidden')}else o.classList.add('hidden')}
+
+/* ---------- edit actions ---------- */
+function addAt(){const t=vid.currentTime||0;snap();const nxt=cues.find(c=>c.s>t);const e=Math.min(t+2.5,nxt?nxt.s:Infinity,duration||Infinity);
+  const c={s:t,e:e>t+.2?e:t+2.5,t:''};cues.push(c);changed();sel=cues.indexOf(c);focusSel()}
+function focusSel(){const el=list.querySelector(`.cue[data-i="${sel}"] textarea`);if(el){el.focus();el.scrollIntoView({block:'nearest'})}markActive(false);draw()}
+function cur(){if(sel>=0&&cues[sel])return sel;const t=vid.currentTime;return cues.findIndex(c=>t>=c.s&&t<c.e)}
+function split(){const i=cur();if(i<0)return;const c=cues[i],t=vid.currentTime;const at=t>c.s+.05&&t<c.e-.05?t:(c.s+c.e)/2;
+  const ta=list.querySelector(`.cue[data-i="${i}"] textarea`);let cut=ta&&document.activeElement===ta&&ta.selectionStart>0?ta.selectionStart:-1;
+  if(cut<0){const w=c.t.split(' ');const k=Math.round(w.length*(at-c.s)/(c.e-c.s));cut=w.slice(0,k).join(' ').length}
+  snap();const n={s:at,e:c.e,t:c.t.slice(cut).trim()};c.e=at;c.t=c.t.slice(0,cut).trim();cues.push(n);changed();sel=cues.indexOf(n);focusSel()}
+function merge(){const i=cur();if(i<0||i>=cues.length-1)return;snap();const a=cues[i],b=cues[i+1];a.e=Math.max(a.e,b.e);a.t=(a.t+' '+b.t).trim();cues.splice(i+1,1);changed();sel=i;focusSel()}
+function del(){const i=cur();if(i<0)return;snap();cues.splice(i,1);sel=Math.min(i,cues.length-1);changed()}
+function setEdge(f){const i=cur();if(i<0)return;snap();const c=cues[i];c[f]=vid.currentTime;changed();sel=cues.indexOf(c);markActive(false)}
+function doUndo(st,other){if(!st.length)return;other.push(JSON.stringify(cues));cues=JSON.parse(st.pop());sel=-1;changed()}
+$('bAdd').onclick=addAt;$('bSplit').onclick=split;$('bMerge').onclick=merge;$('bDel').onclick=del;
+$('bUndo').onclick=()=>doUndo(undo,redo);$('bRedo').onclick=()=>doUndo(redo,undo);
+function shift(d){if(!cues.length)return;snap();cues.forEach(c=>{c.s=Math.max(0,c.s+d);c.e=Math.max(c.s+.1,c.e+d)});changed()}
+$('bEarlier').onclick=()=>shift(-Math.abs(+$('shift').value||0));$('bLater').onclick=()=>shift(Math.abs(+$('shift').value||0));
+let clearArm=0;$('bClear').onclick=e=>{if(Date.now()-clearArm>3000){clearArm=Date.now();e.target.textContent='Click again to clear';setTimeout(()=>e.target.textContent='Clear all',3000);return}
+  snap();cues=[];sel=-1;changed();e.target.textContent='Clear all'};
+
+document.addEventListener('keydown',e=>{const mod=e.ctrlKey||e.metaKey,k=e.key;
+  if(mod&&k===' '){e.preventDefault();vid.paused?vid.play().catch(()=>{}):vid.pause()}
+  else if(mod&&k==='Enter'){e.preventDefault();addAt()}
+  else if(mod&&k==='['){e.preventDefault();setEdge('s')}
+  else if(mod&&k===']'){e.preventDefault();setEdge('e')}
+  else if(mod&&(k==='k'||k==='K')){e.preventDefault();split()}
+  else if(mod&&(k==='m'||k==='M')){e.preventDefault();merge()}
+  else if(mod&&k==='Delete'){e.preventDefault();del()}
+  else if(mod&&(k==='z'||k==='Z')&&!['TEXTAREA','INPUT'].includes(document.activeElement.tagName)){e.preventDefault();e.shiftKey?doUndo(redo,undo):doUndo(undo,redo)}
+  else if(e.altKey&&(k==='ArrowLeft'||k==='ArrowRight')){e.preventDefault();seek(vid.currentTime+(k==='ArrowLeft'?-1:1))}
+  else if(k===' '&&!['TEXTAREA','INPUT','SELECT','BUTTON'].includes(document.activeElement.tagName)){e.preventDefault();vid.paused?vid.play().catch(()=>{}):vid.pause()}});
+
+/* ---------- media loading ---------- */
+function seek(t){vid.currentTime=Math.max(0,Math.min(t,duration||t))}
+const LIMIT=5400; // free tier: 1 h 30 min per video
+function mediaDur(url){return new Promise(r=>{const m=document.createElement('video');m.preload='metadata';const to=setTimeout(()=>r(NaN),15000);
+  m.onloadedmetadata=()=>{clearTimeout(to);r(m.duration)};m.onerror=()=>{clearTimeout(to);r(NaN)};m.src=url})}
+function overLimit(d){if(!(d>LIMIT))return false;vid.removeAttribute('src');vid.load();$('drop').classList.remove('hide');pcm=null;peaks=null;duration=0;draw();
+  $('aiMsg').textContent=`This video is ${fmt(d).slice(0,8)} long. The free plan works with videos up to 1 h 30 min. Trim it or split it into parts and open each part.`;$('aiMsg').classList.add('err');$('bGen').disabled=true;return true}
+async function loadMedia(file){
+  if(!file)return;const url=URL.createObjectURL(file);
+  $('aiMsg').classList.remove('err');$('aiMsg').textContent='Checking video length…';$('bGen').disabled=true;
+  const d=await mediaDur(url);if(overLimit(d)){URL.revokeObjectURL(url);return}
+  mediaName=file.name.replace(/\.[^.]+$/,'')||'subtitles';
+  vid.src=url;$('drop').classList.add('hide');peaks=null;pcm=null;draw();
+  $('aiMsg').textContent='Reading audio…';
+  try{const buf=await file.arrayBuffer();const ac=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,16000);
+    const ab=await ac.decodeAudioData(buf);if(overLimit(ab.duration))return;pcm=await to16k(ab);duration=duration||ab.duration;
+    const n=Math.ceil(pcm.length/160);peaks=new Float32Array(n);for(let i=0;i<n;i++){let m=0;for(let j=i*160,J=Math.min(j+160,pcm.length);j<J;j++){const v=Math.abs(pcm[j]);if(v>m)m=v}peaks[i]=m}
+    let mx=0;for(const v of peaks)if(v>mx)mx=v;if(mx>0)for(let i=0;i<n;i++)peaks[i]/=mx;
+    $('aiMsg').textContent=`Audio ready (${fmt(ab.duration).slice(0,8)}). Pick a language and press Generate.${ab.duration>1200?' Long videos take a while in the browser; the Tiny or Base model is faster.':''}`;$('bGen').disabled=false;draw()}
+  catch(err){$('aiMsg').textContent=file.size>1.5e9?'This file is too large for the browser to read the audio. Save the audio as MP3 or M4A and open that instead. Manual editing still works.':'Could not read the audio track. Manual editing still works.';$('aiMsg').classList.add('err')}
+  save()}
+async function to16k(ab){if(ab.sampleRate===16000&&ab.numberOfChannels===1)return ab.getChannelData(0);
+  const oc=new OfflineAudioContext(1,Math.ceil(ab.duration*16000),16000);const src=oc.createBufferSource();src.buffer=ab;src.connect(oc.destination);src.start();return (await oc.startRendering()).getChannelData(0)}
+$('fMedia').onchange=e=>loadMedia(e.target.files[0]);
+$('drop').onclick=()=>$('fMedia').click();
+const mon=$('mon');
+mon.addEventListener('dragover',e=>{e.preventDefault();mon.classList.add('over')});
+mon.addEventListener('dragleave',()=>mon.classList.remove('over'));
+mon.addEventListener('drop',e=>{e.preventDefault();mon.classList.remove('over');const f=e.dataTransfer.files[0];if(!f)return;/\.(srt|vtt)$/i.test(f.name)?importSub(f):loadMedia(f)});
+vid.addEventListener('loadedmetadata',()=>{duration=vid.duration;draw()});
+vid.addEventListener('timeupdate',()=>{if(playUntil!=null&&vid.currentTime>=playUntil){vid.pause();playUntil=null}});
+vid.addEventListener('pause',()=>playUntil=null);
+(function tick(){const t=vid.currentTime;$('tcode').textContent=fmt(t);overlay();markActive(true);
+  const w=fig.clientWidth/pps;if(!vid.paused&&(t>viewStart+w*.9||t<viewStart))viewStart=Math.max(0,t-w*.1);draw();requestAnimationFrame(tick)})();
+
+/* ---------- subtitle formats ---------- */
+function parseSub(txt){txt=txt.replace(/\r/g,'').replace(/^\uFEFF/,'');const out=[];
+  for(const blk of txt.split(/\n\s*\n/)){const ls=blk.split('\n');const k=ls.findIndex(l=>l.includes('-->'));if(k<0)continue;
+    const [a,b]=ls[k].split('-->');const s=parseT(a),e=parseT(b.trim().split(/\s+/)[0]);if(s==null||e==null)continue;
+    out.push({s,e,t:ls.slice(k+1).join('\n').replace(/<[^>]+>/g,'').trim()})}return out}
+async function importSub(f){const c=parseSub(await f.text());if(!c.length){$('stat').textContent='No subtitle lines found in that file';return}snap();cues=c;sel=-1;changed()}
+$('fSub').onchange=e=>{importSub(e.target.files[0]);e.target.value=''};
+function assT(t){const cs=Math.round(t*100),h=Math.floor(cs/360000),m=Math.floor(cs/6000)%60,s=Math.floor(cs/100)%60;return `${h}:${pad(m)}:${pad(s)}.${pad(cs%100)}`}
+function build(f){const cs=cues.filter(c=>c.t.trim()&&c.e>c.s);
+  if(f==='srt')return cs.map((c,i)=>`${i+1}\n${fmt(c.s,',')} --> ${fmt(c.e,',')}\n${c.t.trim()}\n`).join('\n');
+  if(f==='vtt')return 'WEBVTT\n\n'+cs.map(c=>`${fmt(c.s)} --> ${fmt(c.e)}\n${c.t.trim()}\n`).join('\n');
+  if(f==='txt')return cs.map(c=>c.t.trim()).join('\n');
+  return `[Script Info]\nScriptType: v4.00+\nPlayResX: 1920\nPlayResY: 1080\n\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\nStyle: Default,Noto Sans Gujarati,64,&H00FFFFFF,&H000000FF,&H00000000,&H80000000,0,0,0,0,100,100,0,0,1,3,1,2,60,60,60,1\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n`+
+    cs.map(c=>`Dialogue: 0,${assT(c.s)},${assT(c.e)},Default,,0,0,0,,${c.t.trim().replace(/\n/g,'\\N')}`).join('\n')+'\n'}
+let dl=null;if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>dl=d).catch(()=>{});
+$('bExport').onclick=async()=>{if(!cues.length){$('stat').textContent='Nothing to export yet';return}const f=$('fmt').value,name=`${mediaName}.${f}`,data=build(f);
+  if(dl){try{await dl.save({filename:name,data});return}catch(e){openCopy(data,'Download was declined, so here is the text to copy.');return}}
+  if(window.claude){openCopy(data,'Downloads are not available in this view. Copy the text instead.');return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/plain;charset=utf-8'}));a.download=name;document.body.append(a);a.click();a.remove()};
+function openCopy(data,msg){$('dlgText').value=data;$('dlgMsg').textContent=msg||'';$('dlg').classList.add('open')}
+$('bCopy').onclick=()=>openCopy(build($('fmt').value));
+$('dlgClose').onclick=()=>$('dlg').classList.remove('open');
+$('dlgCopy').onclick=async()=>{try{await navigator.clipboard.writeText($('dlgText').value);$('dlgMsg').textContent='Copied'}catch(e){$('dlgText').select();$('dlgMsg').textContent='Press Ctrl+C to copy'}};
+
+/* ---------- timeline ---------- */
+let drag=null;
+function x2t(x){return viewStart+x/pps}function t2x(t){return (t-viewStart)*pps}
+function draw(){const W=fig.clientWidth,H=fig.clientHeight,dpr=devicePixelRatio||1;if(cv.width!==W*dpr||cv.height!==H*dpr){cv.width=W*dpr;cv.height=H*dpr}
+  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+  const ink=col('--mute'),wave=col('--wave'),cueC=col('--cue'),txt=col('--ink'),acc='#c8371e';
+  const t0=viewStart,t1=x2t(W),step=pps>150?1:pps>40?5:pps>15?10:30;g.fillStyle=ink;g.font='11px system-ui';
+  for(let t=Math.ceil(t0/step)*step;t<t1;t+=step){const x=t2x(t);g.fillRect(x,0,1,6);if(W>520||t%(step*2)===0)g.fillText(fmt(t).slice(3,8),x+3,12)}
+  const mid=H/2+8,amp=H/2-14;
+  if(peaks){g.fillStyle=wave;const per=100/pps;for(let x=0;x<W;x++){const a=Math.floor(x2t(x)*100),b=Math.floor(x2t(x+1)*100);let m=0;for(let i=a;i<=b&&i<peaks.length;i++)if(i>=0&&peaks[i]>m)m=peaks[i];const h=Math.max(1,m*amp);g.fillRect(x,mid-h,1,h*2)}}
+  else{g.fillStyle=ink;g.fillText(vid.src?'Loading waveform…':'Open a video to see its waveform',10,mid)}
+  g.font='12px "Schibsted Grotesk","Noto Sans Gujarati",system-ui';
+  cues.forEach((c,i)=>{const x=t2x(c.s),w=Math.max(2,(c.e-c.s)*pps);if(x>W||x+w<0)return;g.fillStyle=cueC;g.fillRect(x,22,w,H-26);g.fillStyle=i===sel?acc:ink;
+    g.fillRect(x,22,2,H-26);g.fillRect(x+w-2,22,2,H-26);if(i===sel){g.fillRect(x,22,w,3)}g.save();g.beginPath();g.rect(x+4,22,w-8,H);g.clip();g.fillStyle=txt;g.fillText(c.t.split('\n')[0],x+6,38);g.restore()});
+  const px=t2x(vid.currentTime);g.fillStyle=acc;g.fillRect(px-1,0,2,H)}
+function hit(x){const t=x2t(x),edge=6/pps;for(let i=cues.length-1;i>=0;i--){const c=cues[i];if(Math.abs(t-c.s)<edge)return{i,m:'s'};if(Math.abs(t-c.e)<edge)return{i,m:'e'};if(t>c.s&&t<c.e)return{i,m:'move'}}return null}
+cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,h=y>22?hit(x):null;
+  if(h){snap();const c=cues[h.i];drag={...h,c,x0:x,s0:c.s,e0:c.e,moved:false};sel=h.i;cv.setPointerCapture(e.pointerId);markActive(false)}else seek(x2t(x));draw()});
+cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left;if(!drag){const h=hit(x);cv.style.cursor=h?(h.m==='move'?'grab':'ew-resize'):'pointer';return}
+  const d=(x-drag.x0)/pps;if(Math.abs(x-drag.x0)>2)drag.moved=true;const c=drag.c;
+  if(drag.m==='move'){c.s=Math.max(0,drag.s0+d);c.e=c.s+(drag.e0-drag.s0)}else if(drag.m==='s')c.s=Math.max(0,Math.min(drag.s0+d,c.e-.1));else c.e=Math.max(drag.e0+d,c.s+.1);draw()});
+cv.addEventListener('pointerup',e=>{if(!drag)return;const c=drag.c;if(!drag.moved){undo.pop();seek(x2t(e.clientX-cv.getBoundingClientRect().left))}else{changed();sel=cues.indexOf(c);markActive(false)}drag=null});
+cv.addEventListener('wheel',e=>{e.preventDefault();if(e.ctrlKey){const r=cv.getBoundingClientRect(),x=e.clientX-r.left,t=x2t(x);pps=Math.max(10,Math.min(400,pps*(e.deltaY<0?1.15:1/1.15)));$('zoom').value=pps;viewStart=Math.max(0,t-x/pps)}
+  else viewStart=Math.max(0,viewStart+(e.deltaX||e.deltaY)/pps);draw()},{passive:false});
+$('zoom').oninput=e=>{const c=vid.currentTime,x=t2x(c);pps=+e.target.value;viewStart=Math.max(0,c-x/pps);draw()};
+const ro=new ResizeObserver(draw);ro.observe(fig);
+
+/* ---------- Whisper (transformers.js in a worker) ---------- */
+const LANGS=[['','Detect automatically'],['gujarati','Gujarati'],['hindi','Hindi'],['english','English'],['marathi','Marathi'],['bengali','Bengali'],['tamil','Tamil'],['telugu','Telugu'],['kannada','Kannada'],['malayalam','Malayalam'],['punjabi','Punjabi'],['urdu','Urdu'],['nepali','Nepali'],['arabic','Arabic'],['spanish','Spanish'],['french','French'],['german','German'],['portuguese','Portuguese'],['russian','Russian'],['japanese','Japanese'],['korean','Korean'],['chinese','Chinese'],['indonesian','Indonesian'],['turkish','Turkish']];
+$('lang').innerHTML=LANGS.map(([v,n])=>`<option value="${v}">${n}</option>`).join('');
+const CDN='https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2';
+/* engine runs either inside a worker or on the page; st keeps the loaded model */
+async function ENGINE(T,st,data,post){
+  try{
+    T.env.allowLocalModels=false;if(!data.cache)T.env.useBrowserCache=false;
+    const gpu=!!(self.navigator&&navigator.gpu&&await navigator.gpu.requestAdapter().catch(()=>null));
+    if(!st.asr||st.cur!==data.model){
+      const files={};
+      st.asr=await T.pipeline('automatic-speech-recognition',data.model,{
+        device:gpu?'webgpu':'wasm',
+        dtype:gpu?{encoder_model:'fp32',decoder_model_merged:'q4'}:'q8',
+        progress_callback:p=>{if(p.status==='progress'&&p.total){files[p.file]=[p.loaded,p.total];let a=0,b=0;for(const k in files){a+=files[k][0];b+=files[k][1]}post({type:'load',pct:a/b*100})}}});
+      st.cur=data.model;
+    }
+    post({type:'run',gpu});
+    const opt={return_timestamps:true,chunk_length_s:30,stride_length_s:5,task:data.task};
+    if(data.language)opt.language=data.language;
+    const out=await st.asr(data.audio,opt);
+    post({type:'done',chunks:out.chunks||[],text:out.text});
+  }catch(e){post({type:'error',msg:String(e&&e.message||e)})}
+}
+const WORKER=`import * as T from '${CDN}';const st={};const run=${ENGINE.toString()};
+self.onmessage=({data})=>run(T,st,data,m=>self.postMessage(m));self.postMessage({type:'ready'});`;
+let worker=null,mainMode=false,mainSt={},busy=false,ticker=null,started=0;
+function setProg(p){$('prog').style.width=Math.max(0,Math.min(100,p))+'%'}
+function onEngine(m){
+  if(m.type==='load'){setProg(m.pct);$('aiMsg').textContent=`Downloading model… ${m.pct.toFixed(0)}% (first time only)`}
+  if(m.type==='run'){setProg(0);const est=pcm.length/16000*(m.gpu?.15:.6);const t0=Date.now();clearInterval(ticker);
+    ticker=setInterval(()=>{const p=(Date.now()-t0)/1000/est*100;setProg(Math.min(95,p));$('aiMsg').textContent=`Listening and writing subtitles${m.gpu?' (GPU)':''}… ${Math.floor((Date.now()-t0)/1000)}s`},500)}
+  if(m.type==='done'){clearInterval(ticker);setProg(100);const nc=toCues(m.chunks);snap();cues=nc;sel=-1;changed();
+    $('aiMsg').textContent=nc.length?`Done: ${nc.length} lines in ${Math.round((Date.now()-started)/1000)}s. Check the text and timings, then export.`:'No speech was found.';finish()}
+  if(m.type==='error'){clearInterval(ticker);fail(/fetch|network|Failed|CSP|Content Security|import/i.test(m.msg)?
+    `Could not download the speech model (${m.msg}). This page blocks downloads from huggingface.co; open the app from its own web address (GitHub Pages or the downloaded index.html) and try again.`:'Speech recognition failed: '+m.msg)}}
+function job(){const audio=pcm.slice();return {cache:/^https?:/.test(location.protocol),audio,model:$('model').value,task:$('task').value,language:$('lang').value}}
+async function runMain(){mainMode=true;$('aiMsg').textContent='Loading speech engine on the page (the page may feel slow while it works)…';
+  let T;try{T=await import(CDN)}catch(e){return fail(`Could not load the speech engine from cdn.jsdelivr.net (${e&&e.message||e}). Check your internet connection, or open the app from its own web address.`)}
+  await new Promise(r=>setTimeout(r,50));ENGINE(T,mainSt,job(),onEngine)}
+function startWorker(){return new Promise(res=>{let w;try{w=new Worker(URL.createObjectURL(new Blob([WORKER],{type:'text/javascript'})),{type:'module'})}catch(e){return res(null)}
+  const to=setTimeout(()=>{w.terminate();res(null)},20000);
+  w.onmessage=({data})=>{if(data.type==='ready'){clearTimeout(to);w.onmessage=({data:m})=>onEngine(m);w.onerror=e=>{e.preventDefault&&e.preventDefault();fail('Speech engine stopped: '+(e.message||'unknown error'))};res(w)}};
+  w.onerror=e=>{e.preventDefault&&e.preventDefault();clearTimeout(to);w.terminate();res(null)}})}
+$('bGen').onclick=async()=>{if(busy||!pcm)return;
+  if(cues.length&&$('bGen').dataset.arm!=='1'){$('bGen').dataset.arm='1';$('bGen').textContent='Replace current lines?';setTimeout(()=>{$('bGen').dataset.arm='';$('bGen').textContent='Generate'},3500);return}
+  $('bGen').dataset.arm='';$('bGen').textContent='Working…';busy=true;$('bGen').disabled=true;$('aiMsg').classList.remove('err');$('aiMsg').textContent='Starting speech engine…';setProg(0);started=Date.now();
+  if(mainMode)return runMain();
+  if(!worker)worker=await startWorker();
+  if(!worker)return runMain();
+  const d=job();worker.postMessage(d,[d.audio.buffer])};
+function finish(){busy=false;$('bGen').disabled=false;$('bGen').textContent='Generate'}
+function fail(msg){$('aiMsg').textContent=msg;$('aiMsg').classList.add('err');setProg(0);clearInterval(ticker);if(worker){worker.terminate();worker=null}finish()}
+function toCues(chunks){const out=[];chunks.forEach((ch,i)=>{let [s,e]=ch.timestamp;const t=(ch.text||'').trim();if(!t)return;
+  if(e==null)e=chunks[i+1]?.timestamp[0]??duration??s+3;if(e<=s)e=s+1;
+  if(t.length<=84){out.push({s,e,t});return}
+  const words=t.split(/\s+/),parts=[];let p='';for(const w of words){if((p+' '+w).trim().length>42&&p){parts.push(p);p=w}else p=(p+' '+w).trim()}if(p)parts.push(p);
+  const tot=parts.reduce((a,x)=>a+x.length,0);let cs=s;parts.forEach(x=>{const d=(e-s)*x.length/tot;out.push({s:cs,e:cs+d,t:x});cs+=d})});return out}
+
+/* ---------- restore ---------- */
+try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&Array.isArray(d.cues)){cues=d.cues.filter(c=>typeof c.s==='number'&&typeof c.e==='number').map(c=>({s:c.s,e:c.e,t:String(c.t||'')}));mediaName=d.mediaName||mediaName;
+  if(cues.length)$('stat').textContent=`Restored ${cues.length} lines from last session`}}catch(e){}
+/* ---------- ads (load only once a real AdSense ID is set) ---------- */
+$('yr').textContent=new Date().getFullYear();
+{const id=window.ADSENSE_CLIENT||'',real=/^ca-pub-\d{10,}$/.test(id);
+  document.querySelectorAll('.ad').forEach(el=>{if(!real){el.classList.add('ph');return}
+    const ins=document.createElement('ins');ins.className='adsbygoogle';ins.style.display='block';ins.dataset.adClient=id;ins.dataset.adSlot=el.dataset.slot;ins.dataset.adFormat='auto';ins.dataset.fullWidthResponsive='true';el.append(ins)});
+  if(real){const sc=document.createElement('script');sc.async=true;sc.crossOrigin='anonymous';sc.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+id;
+    sc.onload=()=>document.querySelectorAll('ins.adsbygoogle').forEach(()=>{try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(e){}});document.head.append(sc)}}
+render();draw();
+}
+</script>
+</body>
+</html>
