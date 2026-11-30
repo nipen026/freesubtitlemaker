@@ -33,7 +33,7 @@
 window.ADSENSE_CLIENT='ca-pub-XXXXXXXXXXXXXXXX';
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&family=Noto+Sans+Gujarati:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&family=Noto+Sans+Gujarati:wght@400;700&family=Noto+Sans+Devanagari:wght@400;700&family=Noto+Sans:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a calm, precise editing desk; tool first, no decoration.
    IDEA: a film editor's bench: monitor on the left, cue sheet on the right, timeline strip below.
@@ -62,7 +62,7 @@ main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px}
 .mon{position:relative;background:#000;border-radius:12px;overflow:hidden;aspect-ratio:16/9;display:grid;place-items:center}
 .mon video{width:100%;height:100%;object-fit:contain;display:block}
-.ov{position:absolute;left:5%;right:5%;bottom:16%;text-align:center;pointer-events:none}
+.ovc{position:absolute;pointer-events:none}
 .ov span{background:rgba(0,0,0,.62);color:#fff;font-size:clamp(15px,2.4vw,26px);line-height:1.3;padding:2px 10px;border-radius:4px;white-space:pre-wrap;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .drop{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#ddd;padding:20px;cursor:pointer}
 .drop b{display:block;font-size:22px;color:#fff;margin-bottom:4px}
@@ -142,6 +142,19 @@ footer a{color:var(--ink)}
 .num{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--acc);color:#fff;font-size:14px;margin-right:8px;vertical-align:2px}
 .mon video{cursor:pointer}
 .msg.ok{color:light-dark(#1d6b3a,#7ed69b)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:10px}
+.seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.presets button{min-height:46px;padding:0 14px;background:#3a3633;color:#fff;border-color:#3a3633}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:10px 14px;align-items:end}
+.sgrid label{font-size:13px;color:var(--mute);display:grid;gap:4px}
+.sgrid label.chk{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--ink);min-height:40px}
+.sgrid input[type=range]{accent-color:var(--acc);width:100%;height:28px}
+.sgrid input[type=color]{width:100%;height:40px;border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:2px}
+.sgrid input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc)}
+.sgrid select{width:100%}
+.sgrid output{color:var(--ink);font-weight:600}
+.cue .tag{grid-column:2;font-size:12px;color:var(--acc);font-weight:600}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
 </style>
 </head>
@@ -168,7 +181,7 @@ footer a{color:var(--ink)}
   <section>
     <div class="mon" id="mon">
       <video id="vid" playsinline></video>
-      <div class="ov"><span id="ovText" class="hidden"></span></div>
+      <canvas id="ovc" class="ovc"></canvas>
       <div class="drop" id="drop"><div><b>Drop a video or audio file here</b>or click to choose one. The file stays on your computer.</div></div>
     </div>
     <div class="transport card" id="transport">
@@ -205,8 +218,33 @@ footer a{color:var(--ink)}
       <div class="msg" id="mdlMsg"></div>
       <div class="msg" id="tipMsg"></div>
     </div>
+    <div class="card ai sty" id="sty">
+      <h2><span class="num">2</span>Subtitle style</h2>
+      <div class="seg" role="group" aria-label="Apply style to">
+        <button id="apAll" class="on" aria-pressed="true">All lines</button><button id="apLine" aria-pressed="false">Only the selected line</button>
+        <span class="stat" id="apInfo"></span>
+      </div>
+      <div class="presets" id="presets"></div>
+      <div class="sgrid">
+        <label>Font<select id="sFont"></select></label>
+        <label><span>Size <output id="oSize"></output></span><input type="range" id="sSize" min="3" max="14" step="0.5"></label>
+        <label class="chk"><input type="checkbox" id="sBold"> Bold</label>
+        <label class="chk"><input type="checkbox" id="sItalic"> Italic</label>
+        <label>Text colour<input type="color" id="sColor"></label>
+        <label>Outline colour<input type="color" id="sOutline"></label>
+        <label><span>Outline width <output id="oOw"></output></span><input type="range" id="sOw" min="0" max="25" step="1"></label>
+        <label class="chk"><input type="checkbox" id="sShadow"> Shadow</label>
+        <label class="chk"><input type="checkbox" id="sBox"> Background box</label>
+        <label>Box colour<input type="color" id="sBoxColor"></label>
+        <label><span>Box opacity <output id="oBoxOp"></output></span><input type="range" id="sBoxOp" min="10" max="100" step="5"></label>
+        <label>Position<select id="sPos"><option value="bottom">Bottom</option><option value="middle">Middle</option><option value="top">Top</option></select></label>
+        <label><span>Distance from edge <output id="oMargin"></output></span><input type="range" id="sMargin" min="2" max="40" step="1"></label>
+      </div>
+      <div class="row" style="margin-top:8px"><button id="sReset">Reset style</button><button id="sClearLine" class="hidden">Use main style for this line</button></div>
+      <p class="msg">The preview on the video shows exactly how the subtitles will look in the downloaded MP4. ASS files keep the style too; SRT and VTT are plain text, so players use their own look.</p>
+    </div>
     <div class="card ai">
-      <h2><span class="num">2</span>Download</h2>
+      <h2><span class="num">3</span>Download</h2>
       <div class="row">
         <label>What to download<select id="fmt">
           <optgroup label="Video">
@@ -221,8 +259,6 @@ footer a{color:var(--ink)}
             <option value="txt">Plain text (no times)</option>
           </optgroup>
         </select></label>
-        <label id="vsSize" class="hidden">Text size<select id="vSize"><option value="0.045">Small</option><option value="0.06" selected>Medium</option><option value="0.08">Large</option></select></label>
-        <label id="vsStyle" class="hidden">Look<select id="vStyle"><option value="box" selected>White on dark box</option><option value="outline">White with black outline</option><option value="yellow">Yellow with outline</option></select></label>
         <label>&nbsp;<span class="row"><button id="bExport" class="pri">Download</button><button id="bCopy">Copy text</button><button id="bCancel" class="hidden">Stop</button></span></label>
       </div>
       <div class="bar hidden" id="vBar"><i id="vProg"></i></div>
@@ -312,9 +348,47 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 /* ---------- state, undo, save ---------- */
 function snap(){undo.push(JSON.stringify(cues));if(undo.length>200)undo.shift();redo=[]}
 let saveT;
+
+/* ---------- subtitle style ---------- */
+const FONTS=[['Noto Sans','All languages (Noto Sans)','400;700'],['Noto Sans Gujarati','Gujarati: Noto Sans Gujarati','400;700'],['Hind Vadodara','Gujarati: Hind Vadodara','400;700'],['Mukta Vaani','Gujarati: Mukta Vaani','400;700'],['Baloo Bhai 2','Gujarati: Baloo Bhai 2 (rounded)','400;700'],['Anek Gujarati','Gujarati: Anek Gujarati','400;700'],['Noto Serif Gujarati','Gujarati: Noto Serif Gujarati','400;700'],['Rasa','Gujarati: Rasa (book style)','400;700'],
+  ['Noto Sans Devanagari','Hindi: Noto Sans Devanagari','400;700'],['Hind','Hindi: Hind','400;700'],['Mukta','Hindi: Mukta','400;700'],['Baloo 2','Hindi: Baloo 2 (rounded)','400;700'],['Anek Devanagari','Hindi: Anek Devanagari','400;700'],['Noto Serif Devanagari','Hindi: Noto Serif Devanagari','400;700'],['Yatra One','Hindi: Yatra One (display)','400'],
+  ['Poppins','English: Poppins','400;700'],['Montserrat','English: Montserrat','400;700'],['Roboto','English: Roboto','400;700'],['Oswald','English: Oswald (tall)','400;700'],['Bebas Neue','English: Bebas Neue (headline)','400'],['Merriweather','English: Merriweather (serif)','400;700'],['Pacifico','English: Pacifico (script)','400']];
+const DEF={font:'Noto Sans',size:6,bold:true,italic:false,color:'#ffffff',outline:'#000000',ow:0,shadow:false,box:true,boxColor:'#000000',boxOp:65,pos:'bottom',margin:7};
+const PRESETS=[['Classic box',{...DEF}],['Outline',{...DEF,box:false,ow:12,shadow:true}],['YouTube yellow',{...DEF,box:false,color:'#ffd400',ow:12,shadow:true}],['Reels bold',{...DEF,font:'Baloo 2',size:8,box:false,color:'#ffffff',ow:16,shadow:true,pos:'middle',margin:7}],['Karaoke pink',{...DEF,font:'Baloo Bhai 2',size:7,box:false,color:'#ff4fa3',outline:'#ffffff',ow:12}],['News strip',{...DEF,font:'Hind',bold:true,box:true,boxColor:'#c8371e',boxOp:95,size:5.5,margin:4}],['Minimal',{...DEF,bold:false,box:false,ow:0,shadow:true,size:5}]];
+const STKEY='fsm-style';let S={...DEF};try{S={...DEF,...JSON.parse(localStorage.getItem(STKEY)||'{}')}}catch(e){}
+let applyLine=false;
+const loadedFonts=new Set();
+function useFont(f){if(loadedFonts.has(f))return;loadedFonts.add(f);const w=(FONTS.find(x=>x[0]===f)||[0,0,'400;700'])[2];
+  const l=document.createElement('link');l.rel='stylesheet';l.href=`https://fonts.googleapis.com/css2?family=${encodeURIComponent(f).replace(/%20/g,'+')}:wght@${w}&display=swap`;l.onload=()=>setTimeout(overlay,300);document.head.append(l)}
+function styleOf(c){return c&&c.st?{...S,...c.st}:S}
+async function fontsReady(){const used=new Set([S.font,...cues.filter(c=>c.st&&c.st.font).map(c=>c.st.font)]);used.forEach(useFont);
+  const sample='Aa અક્ષર अक्षर';try{await Promise.all([...used].flatMap(f=>[document.fonts.load(`400 40px "${f}"`,sample),document.fonts.load(`700 40px "${f}"`,sample)]).concat([document.fonts.load('400 40px "Noto Sans Gujarati"','અ'),document.fonts.load('400 40px "Noto Sans Devanagari"','अ')]))}catch(e){}}
+const SF={font:'sFont',size:'sSize',bold:'sBold',italic:'sItalic',color:'sColor',outline:'sOutline',ow:'sOw',shadow:'sShadow',box:'sBox',boxColor:'sBoxColor',boxOp:'sBoxOp',pos:'sPos',margin:'sMargin'};
+function curLine(){return applyLine&&sel>=0&&cues[sel]?cues[sel]:null}
+function fillPanel(){const c=curLine(),st=c?styleOf(c):S;
+  for(const k in SF){const el=$(SF[k]);if(el.type==='checkbox')el.checked=!!st[k];else el.value=st[k]}
+  $('oSize').textContent=st.size+'%';$('oOw').textContent=st.ow;$('oBoxOp').textContent=st.boxOp+'%';$('oMargin').textContent=st.margin+'%';
+  $('sBoxColor').disabled=$('sBoxOp').disabled=!st.box;$('sOutline').disabled=!st.ow;
+  $('apInfo').textContent=applyLine?(c?`Styling line ${sel+1} only`:'Click a line in the list to choose it'):'';
+  $('sClearLine').classList.toggle('hidden',!(c&&c.st))}
+function setApply(line){applyLine=line;$('apAll').classList.toggle('on',!line);$('apLine').classList.toggle('on',line);$('apAll').setAttribute('aria-pressed',!line);$('apLine').setAttribute('aria-pressed',line);fillPanel()}
+let styleSnapT=0;
+function styleChanged(k,v){const c=curLine();if(applyLine&&!c){fillPanel();return}
+  if(Date.now()-styleSnapT>1200){snap();styleSnapT=Date.now()}
+  if(c){c.st={...(c.st||{}),[k]:v};render()}else{S={...S,[k]:v};try{localStorage.setItem(STKEY,JSON.stringify(S))}catch(e){}}
+  if(k==='font')useFont(v);fillPanel();overlay();save()}
+function initStyle(){$('sFont').innerHTML=FONTS.map(([v,n])=>`<option value="${v}">${n}</option>`).join('');
+  $('presets').innerHTML=PRESETS.map(([n],i)=>`<button data-p="${i}">${n}</button>`).join('');
+  $('presets').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=PRESETS[+b.dataset.p][1],c=curLine();if(applyLine&&!c)return;snap();
+    if(c){c.st={...p};render()}else{S={...p};try{localStorage.setItem(STKEY,JSON.stringify(S))}catch(e){}}useFont(p.font);fillPanel();overlay();save()};
+  for(const k in SF){const el=$(SF[k]);el.addEventListener('input',()=>styleChanged(k,el.type==='checkbox'?el.checked:el.type==='range'?+el.value:el.value))}
+  $('apAll').onclick=()=>setApply(false);$('apLine').onclick=()=>setApply(true);
+  $('sReset').onclick=()=>{const c=curLine();snap();if(c){delete c.st;render()}else{S={...DEF};try{localStorage.setItem(STKEY,JSON.stringify(S))}catch(e){}}fillPanel();overlay();save()};
+  $('sClearLine').onclick=()=>{const c=curLine();if(!c)return;snap();delete c.st;render();fillPanel();overlay();save()};
+  useFont(S.font);fillPanel();document.fonts&&document.fonts.addEventListener('loadingdone',()=>overlay())}
 const PKEY='fsm-projects';let noteUntil=0;
 function projects(){try{return JSON.parse(localStorage.getItem(PKEY)||'{}')}catch(e){return{}}}
-function storeProject(){if(!mediaKey)return;const all=projects();if(cues.length)all[mediaKey]={name:mediaName,cues:cues.map(c=>({s:c.s,e:c.e,t:c.t})),at:Date.now()};else delete all[mediaKey];
+function storeProject(){if(!mediaKey)return;const all=projects();if(cues.length)all[mediaKey]={name:mediaName,cues:cues.map(c=>({s:c.s,e:c.e,t:c.t,...(c.st?{st:c.st}:{})})),at:Date.now()};else delete all[mediaKey];
   const ks=Object.keys(all).sort((a,b)=>all[b].at-all[a].at);ks.slice(30).forEach(k=>delete all[k]);localStorage.setItem(PKEY,JSON.stringify(all))}
 function saveNow(){clearTimeout(saveT);try{localStorage.setItem(KEY,JSON.stringify({cues,mediaName,mediaKey}));storeProject();if(Date.now()>noteUntil)$('stat').textContent='Saved in this browser '+new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}catch(e){$('stat').textContent='Could not save in this browser'}}
 function save(){clearTimeout(saveT);saveT=setTimeout(saveNow,400)}
@@ -330,18 +404,18 @@ function render(){
     <div class="tm"><input type="text" data-f="s" aria-label="Start time" value="${fmt(c.s)}"><button data-a="s" title="Set start to playhead">⇤</button>
     <input type="text" data-f="e" aria-label="End time" value="${fmt(c.e)}"><button data-a="e" title="Set end to playhead">⇥</button>
     <button data-a="play" title="Play this line">▶</button><span class="dur"></span></div>
-    <textarea data-f="t" aria-label="Line ${i+1} text"></textarea><div class="warn"></div></div>`).join('');
+    <textarea data-f="t" aria-label="Line ${i+1} text"></textarea>${c.st?'<div class="tag">Own style</div>':''}<div class="warn"></div></div>`).join('');
   list.querySelectorAll('.cue').forEach(el=>{const c=cues[+el.dataset.i];el.querySelector('textarea').value=c.t;meta(el,c)});
   markActive(true);
 }
 function meta(el,c){const d=c.e-c.s,cps=d>0?c.t.replace(/\s/g,'').length/d:0;el.querySelector('.dur').textContent=d.toFixed(2)+'s';
   el.querySelector('.warn').textContent=d<=0?'End must be after start':cps>21?`Fast to read: ${cps.toFixed(0)} characters per second`:''}
-list.addEventListener('focusin',e=>{const el=e.target.closest('.cue');if(el){sel=+el.dataset.i;markActive(false);draw()}});
+list.addEventListener('focusin',e=>{const el=e.target.closest('.cue');if(el){sel=+el.dataset.i;markActive(false);draw();if(applyLine)fillPanel()}});
 list.addEventListener('input',e=>{const el=e.target.closest('.cue');if(!el||e.target.dataset.f!=='t')return;const c=cues[+el.dataset.i];
   if(!c._typing){snap();c._typing=true;setTimeout(()=>delete c._typing,1500)}c.t=e.target.value;meta(el,c);overlay();draw();save()});
 list.addEventListener('change',e=>{const f=e.target.dataset.f;if(f!=='s'&&f!=='e')return;const i=+e.target.closest('.cue').dataset.i,v=parseT(e.target.value);
   if(v==null){e.target.value=fmt(cues[i][f]);return}snap();cues[i][f]=v;const c=cues[i];changed();sel=cues.indexOf(c);markActive(false)});
-list.addEventListener('click',e=>{const b=e.target.closest('button');const el=e.target.closest('.cue');if(!el)return;const i=+el.dataset.i,c=cues[i];sel=i;
+list.addEventListener('click',e=>{const b=e.target.closest('button');const el=e.target.closest('.cue');if(!el)return;const i=+el.dataset.i,c=cues[i];sel=i;if(applyLine)fillPanel();
   if(!b){if(e.target.tagName!=='INPUT'&&e.target.tagName!=='TEXTAREA')seek(c.s);markActive(false);draw();return}
   const a=b.dataset.a;if(a==='play'){seek(c.s);playUntil=c.e;vid.play().catch(()=>{});return}
   snap();c[a]=vid.currentTime;changed();sel=cues.indexOf(c);markActive(false)});
@@ -349,7 +423,10 @@ let playUntil=null;
 function markActive(scroll){const t=vid.currentTime;list.querySelectorAll('.cue').forEach(el=>{const i=+el.dataset.i,c=cues[i];
   const on=c&&t>=c.s&&t<c.e;if(on&&!el.classList.contains('on')&&scroll&&!vid.paused&&!list.contains(document.activeElement))el.scrollIntoView({block:'nearest'});
   el.classList.toggle('on',on);el.classList.toggle('sel',i===sel)})}
-function overlay(){const t=vid.currentTime,c=cues.find(c=>t>=c.s&&t<c.e),o=$('ovText');if(c&&c.t.trim()){o.textContent=c.t;o.classList.remove('hidden')}else o.classList.add('hidden')}
+function overlay(){const o=$('ovc'),mon=$('mon'),MW=mon.clientWidth,MH=mon.clientHeight;
+  const vw=vid.videoWidth||16,vh=vid.videoHeight||9,sc=Math.min(MW/vw,MH/vh),W=Math.round(vw*sc),H=Math.round(vh*sc),dpr=devicePixelRatio||1;
+  if(o.width!==Math.round(W*dpr)||o.height!==Math.round(H*dpr)){o.width=Math.round(W*dpr);o.height=Math.round(H*dpr);o.style.width=W+'px';o.style.height=H+'px';o.style.left=(MW-W)/2+'px';o.style.top=(MH-H)/2+'px'}
+  const g=o.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);if(vid.currentSrc||cues.length)drawSub(g,W,H,vid.currentTime)}
 
 /* ---------- edit actions ---------- */
 function addAt(){const t=vid.currentTime||0;snap();const nxt=cues.find(c=>c.s>t);const e=Math.min(t+2.5,nxt?nxt.s:Infinity,duration||Infinity);
@@ -359,7 +436,7 @@ function cur(){if(sel>=0&&cues[sel])return sel;const t=vid.currentTime;return cu
 function split(){const i=cur();if(i<0)return;const c=cues[i],t=vid.currentTime;const at=t>c.s+.05&&t<c.e-.05?t:(c.s+c.e)/2;
   const ta=list.querySelector(`.cue[data-i="${i}"] textarea`);let cut=ta&&document.activeElement===ta&&ta.selectionStart>0?ta.selectionStart:-1;
   if(cut<0){const w=c.t.split(' ');const k=Math.round(w.length*(at-c.s)/(c.e-c.s));cut=w.slice(0,k).join(' ').length}
-  snap();const n={s:at,e:c.e,t:c.t.slice(cut).trim()};c.e=at;c.t=c.t.slice(0,cut).trim();cues.push(n);changed();sel=cues.indexOf(n);focusSel()}
+  snap();const n={s:at,e:c.e,t:c.t.slice(cut).trim()};if(c.st)n.st={...c.st};c.e=at;c.t=c.t.slice(0,cut).trim();cues.push(n);changed();sel=cues.indexOf(n);focusSel()}
 function merge(){const i=cur();if(i<0||i>=cues.length-1)return;snap();const a=cues[i],b=cues[i+1];a.e=Math.max(a.e,b.e);a.t=(a.t+' '+b.t).trim();cues.splice(i+1,1);changed();sel=i;focusSel()}
 function del(){const i=cur();if(i<0)return;snap();cues.splice(i,1);sel=Math.min(i,cues.length-1);changed()}
 function setEdge(f){const i=cur();if(i<0)return;snap();const c=cues[i];c[f]=vid.currentTime;changed();sel=cues.indexOf(c);markActive(false)}
@@ -397,7 +474,7 @@ async function loadMedia(file){
   saveNow();
   const newKey=file.name+'|'+file.size;
   if(newKey!==mediaKey){const prev=projects()[newKey];const had=cues.length;
-    if(had||prev){snap();cues=prev?prev.cues.map(c=>({s:c.s,e:c.e,t:String(c.t||'')})):[];sel=-1}
+    if(had||prev){snap();cues=prev?prev.cues.map(c=>({s:c.s,e:c.e,t:String(c.t||''),...(c.st&&typeof c.st==='object'?{st:c.st}:{})})):[];sel=-1}
     mediaKey=newKey;mediaName=file.name.replace(/\.[^.]+$/,'')||'subtitles';render();draw();overlay();
     noteUntil=Date.now()+8000;$('stat').textContent=prev?`Loaded your ${cues.length} saved lines for this video`:had?'New video, new empty subtitle list. Your earlier lines are saved and come back if you open that video again.':'New video';}
   else mediaName=file.name.replace(/\.[^.]+$/,'')||'subtitles';
@@ -455,8 +532,13 @@ function build(f){const cs=cues.filter(c=>c.t.trim()&&c.e>c.s);
   if(f==='sbv')return cs.map(c=>`${sbvT(c.s)},${sbvT(c.e)}\n${c.t.trim()}\n`).join('\n');
   if(f==='ttml')return `<?xml version="1.0" encoding="UTF-8"?>\n<tt xmlns="http://www.w3.org/ns/ttml" xml:lang="${LCODE[$('lang').value]||'und'}">\n<body><div>\n`+cs.map(c=>`<p begin="${fmt(c.s)}" end="${fmt(c.e)}">${xesc(c.t.trim()).replace(/\n/g,'<br/>')}</p>`).join('\n')+'\n</div></body>\n</tt>\n';
   if(f==='txt')return cs.map(c=>c.t.trim()).join('\n');
-  return `[Script Info]\nScriptType: v4.00+\nPlayResX: 1920\nPlayResY: 1080\n\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\nStyle: Default,Noto Sans Gujarati,64,&H00FFFFFF,&H000000FF,&H00000000,&H80000000,0,0,0,0,100,100,0,0,1,3,1,2,60,60,60,1\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n`+
-    cs.map(c=>`Dialogue: 0,${assT(c.s)},${assT(c.e)},Default,,0,0,0,,${c.t.trim().replace(/\n/g,'\\N')}`).join('\n')+'\n'}
+  const assC=(h,a=0)=>{const n=parseInt(h.slice(1),16);const x=v=>v.toString(16).padStart(2,'0').toUpperCase();return `&H${x(a)}${x(n&255)}${x(n>>8&255)}${x(n>>16&255)}`};
+  const sline=(name,st)=>{const fs=Math.round(1080*st.size/100*0.98),bs=st.box?3:1,al=st.pos==='top'?8:st.pos==='middle'?5:2,mv=Math.round(1080*st.margin/100),out=st.box?4:Math.round(fs*st.ow/100);
+    return `Style: ${name},${st.font},${fs},${assC(st.color)},&H000000FF,${st.box?assC(st.boxColor,Math.round(255-st.boxOp*2.55)):assC(st.outline)},${st.box?assC(st.boxColor,Math.round(255-st.boxOp*2.55)):'&H80000000'},${st.bold?-1:0},${st.italic?-1:0},0,0,100,100,0,0,${bs},${out},${st.shadow?2:0},${al},60,60,${mv},1`};
+  const names=new Map();const styles=[sline('Default',S)];
+  const nameOf=c=>{if(!c.st)return 'Default';const k=JSON.stringify(styleOf(c));if(!names.has(k)){const n='Style'+(names.size+1);names.set(k,n);styles.push(sline(n,styleOf(c)))}return names.get(k)};
+  const ev=cs.map(c=>`Dialogue: 0,${assT(c.s)},${assT(c.e)},${nameOf(c)},,0,0,0,,${c.t.trim().replace(/\n/g,'\\N')}`);
+  return `[Script Info]\nScriptType: v4.00+\nPlayResX: 1920\nPlayResY: 1080\nWrapStyle: 0\n\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n${styles.join('\n')}\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n${ev.join('\n')}\n`}
 let dl=null;if(window.claude&&window.claude.use)window.claude.use('downloads').then(d=>dl=d).catch(()=>{});
 async function saveFile(name,data,type){
   if(dl){try{await dl.save({filename:name,data});return true}catch(e){if(typeof data==='string')openCopy(data,'Download was declined, so here is the text to copy.');return false}}
@@ -464,7 +546,7 @@ async function saveFile(name,data,type){
   const blob=data instanceof Blob?data:new Blob([data],{type:type||'text/plain;charset=utf-8'});
   const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);return true}
 function vmsg(t,cls){const m=$('vMsg');m.textContent=t;m.className='msg'+(cls?' '+cls:'')}
-$('fmt').onchange=()=>{const v=$('fmt').value==='video';$('vsSize').classList.toggle('hidden',!v);$('vsStyle').classList.toggle('hidden',!v);$('bCopy').classList.toggle('hidden',v);
+$('fmt').onchange=()=>{const v=$('fmt').value==='video';$('bCopy').classList.toggle('hidden',v);
   vmsg(v?'The video plays once in the background while it is recorded, so it takes as long as the video. Keep this tab open.':'')};
 $('bExport').onclick=async()=>{const f=$('fmt').value;
   if(f==='video')return exportVideo();
@@ -479,11 +561,18 @@ function pickMime(){const c=['video/mp4;codecs="avc1.640028,mp4a.40.2"','video/m
   return c.find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported(m))||''}
 function wrapLines(g,text,maxW){const out=[];for(const para of text.split('\n')){const words=para.split(/\s+/).filter(Boolean);let line='';
   for(const w of words){const t=line?line+' '+w:w;if(g.measureText(t).width>maxW&&line){out.push(line);line=w}else line=t}if(line)out.push(line)}return out}
-function drawSub(g,W,H,t,size,style){const c=cues.find(c=>t>=c.s&&t<c.e);if(!c||!c.t.trim())return;
-  const fs=Math.round(H*size);g.font=`600 ${fs}px "Noto Sans Gujarati","Schibsted Grotesk",system-ui,sans-serif`;g.textAlign='center';g.textBaseline='middle';
-  const lines=wrapLines(g,c.t.trim(),W*.88),lh=fs*1.3;let y=H-H*.07-(lines.length-1)*lh-lh/2;
-  for(const l of lines){if(style==='box'){const w=g.measureText(l).width+fs*.6;g.fillStyle='rgba(0,0,0,.68)';g.beginPath();g.roundRect?g.roundRect(W/2-w/2,y-lh/2,w,lh,fs*.15):g.rect(W/2-w/2,y-lh/2,w,lh);g.fill();g.fillStyle='#fff';g.fillText(l,W/2,y)}
-    else{g.lineJoin='round';g.lineWidth=Math.max(2,fs*.14);g.strokeStyle='#000';g.strokeText(l,W/2,y);g.fillStyle=style==='yellow'?'#ffd400':'#fff';g.fillText(l,W/2,y)}y+=lh}}
+function fontCss(st,fs){return `${st.italic?'italic ':''}${st.bold?700:400} ${fs}px "${st.font}","Noto Sans Gujarati","Noto Sans Devanagari","Noto Sans",sans-serif`}
+const hexA=(h,a)=>{const n=parseInt(h.slice(1),16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`};
+function drawSub(g,W,H,t){const c=cues.find(c=>t>=c.s&&t<c.e);if(!c||!c.t.trim())return;const st=styleOf(c);
+  const fs=Math.max(8,Math.round(H*st.size/100));g.font=fontCss(st,fs);g.textAlign='center';g.textBaseline='middle';
+  const lines=wrapLines(g,c.t.trim(),W*.9),lh=fs*1.32,total=lines.length*lh,m=H*st.margin/100;
+  let y=st.pos==='top'?m+lh/2:st.pos==='middle'?H/2-total/2+lh/2:H-m-total+lh/2;
+  const ow=fs*st.ow/100;
+  for(const l of lines){
+    if(st.box){const w=g.measureText(l).width+fs*.6;g.fillStyle=hexA(st.boxColor,st.boxOp/100);g.beginPath();g.roundRect?g.roundRect(W/2-w/2,y-lh/2,w,lh,fs*.15):g.rect(W/2-w/2,y-lh/2,w,lh);g.fill()}
+    if(ow>0){g.lineJoin='round';g.lineWidth=ow*2;g.strokeStyle=st.outline;if(st.shadow){g.shadowColor='rgba(0,0,0,.7)';g.shadowBlur=fs*.2;g.shadowOffsetY=fs*.06}g.strokeText(l,W/2,y);g.shadowColor='transparent'}
+    if(st.shadow&&!ow){g.shadowColor='rgba(0,0,0,.75)';g.shadowBlur=fs*.2;g.shadowOffsetY=fs*.06}
+    g.fillStyle=st.color;g.fillText(l,W/2,y);g.shadowColor='transparent';g.shadowBlur=0;g.shadowOffsetY=0;y+=lh}}
 async function exportVideo(){
   if(vjob)return;if(!vid.currentSrc){vmsg('Open a video first.','err');return}
   if(!cues.length){vmsg('There are no subtitle lines yet. Make or add some first.','err');return}
@@ -493,15 +582,14 @@ async function exportVideo(){
   await new Promise((r,j)=>{v.onloadedmetadata=r;v.onerror=j}).catch(()=>{});if(!v.duration){vmsg('Could not read this video.','err');return}
   let W=v.videoWidth||1280,H=v.videoHeight||720;if(H>1080){W=Math.round(W*1080/H);H=1080}W-=W%2;H-=H%2;
   const cnv=document.createElement('canvas');cnv.width=W;cnv.height=H;const g=cnv.getContext('2d');
-  const size=+$('vSize').value,style=$('vStyle').value;
-  try{await document.fonts.load(`600 ${Math.round(H*size)}px "Noto Sans Gujarati"`)}catch(e){}
+  await fontsReady();
   const ac=new AudioContext();await ac.resume();const src=ac.createMediaElementSource(v),dest=ac.createMediaStreamDestination();src.connect(dest);
   const stream=new MediaStream([...cnv.captureStream(30).getVideoTracks(),...dest.stream.getAudioTracks()]);
   const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:H>=1000?8e6:H>=700?5e6:2.5e6,audioBitsPerSecond:160000});
   const parts=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)parts.push(e.data)};
   vjob={v,rec,ac,cancel:false};$('bExport').disabled=true;$('bCancel').classList.remove('hidden');$('vBar').classList.remove('hidden');
   const total=v.duration;
-  const frame=()=>{if(!vjob||vjob.v!==v)return;g.fillStyle='#000';g.fillRect(0,0,W,H);if(v.videoWidth)g.drawImage(v,0,0,W,H);drawSub(g,W,H,v.currentTime,size,style);
+  const frame=()=>{if(!vjob||vjob.v!==v)return;g.fillStyle='#000';g.fillRect(0,0,W,H);if(v.videoWidth)g.drawImage(v,0,0,W,H);drawSub(g,W,H,v.currentTime);
     const p=v.currentTime/total*100;$('vProg').style.width=p+'%';
     if(!document.hidden)vmsg(`Making your video… ${p.toFixed(0)}% (${fmt(total-v.currentTime).slice(0,8)} left). Keep this tab open.`);
     requestAnimationFrame(frame)};
@@ -649,7 +737,7 @@ function toCues(chunks){const out=[];let last='',rep=0;chunks.forEach((ch,i)=>{l
   const tot=parts.reduce((a,x)=>a+x.length,0);let cs=s;parts.forEach(x=>{const d=(e-s)*x.length/tot;out.push({s:cs,e:cs+d,t:x});cs+=d})});return out}
 
 /* ---------- restore ---------- */
-try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&Array.isArray(d.cues)){cues=d.cues.filter(c=>typeof c.s==='number'&&typeof c.e==='number').map(c=>({s:c.s,e:c.e,t:String(c.t||'')}));mediaName=d.mediaName||mediaName;mediaKey=d.mediaKey||'';
+try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&Array.isArray(d.cues)){cues=d.cues.filter(c=>typeof c.s==='number'&&typeof c.e==='number').map(c=>({s:c.s,e:c.e,t:String(c.t||''),...(c.st&&typeof c.st==='object'?{st:c.st}:{})}));mediaName=d.mediaName||mediaName;mediaKey=d.mediaKey||'';
   if(cues.length)$('stat').textContent=`Restored ${cues.length} lines from last session`}}catch(e){}
 /* ---------- ads (load only once a real AdSense ID is set) ---------- */
 $('yr').textContent=new Date().getFullYear();
@@ -658,7 +746,7 @@ $('yr').textContent=new Date().getFullYear();
     const ins=document.createElement('ins');ins.className='adsbygoogle';ins.style.display='block';ins.dataset.adClient=id;ins.dataset.adSlot=el.dataset.slot;ins.dataset.adFormat='auto';ins.dataset.fullWidthResponsive='true';el.append(ins)});
   if(real){const sc=document.createElement('script');sc.async=true;sc.crossOrigin='anonymous';sc.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+id;
     sc.onload=()=>document.querySelectorAll('ins.adsbygoogle').forEach(()=>{try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(e){}});document.head.append(sc)}}
-render();draw();modelNote();
+initStyle();render();draw();modelNote();
 }
 </script>
 </body>
