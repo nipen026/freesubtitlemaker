@@ -17,7 +17,8 @@
 <meta property="og:url" content="https://freesubtitlemaker.com/">
 <meta property="og:image" content="https://freesubtitlemaker.com/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="google-adsense-account" content="ca-pub-XXXXXXXXXXXXXXXX">
+<meta name="google-adsense-account" content="ca-pub-5569513112441496">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5569513112441496" crossorigin="anonymous"></script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
 {"@type":"WebApplication","name":"Free Subtitle Maker","url":"https://freesubtitlemaker.com/","applicationCategory":"MultimediaApplication","operatingSystem":"Any (web browser)","inLanguage":"en","description":"Free online subtitle generator and editor. Auto-generate subtitles with AI speech recognition and edit them manually. Export SRT, VTT and ASS.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Automatic subtitles with Whisper AI","Manual subtitle editor with waveform timeline","SRT, VTT and ASS export","Gujarati, Hindi, English and 90+ languages","Videos up to 1 hour 30 minutes"]},
@@ -30,7 +31,7 @@
 </script>
 <script>
 /* Ads: replace both values below with your AdSense publisher ID and slot IDs after approval. */
-window.ADSENSE_CLIENT='ca-pub-XXXXXXXXXXXXXXXX';
+window.ADSENSE_CLIENT='ca-pub-5569513112441496';
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&family=Noto+Sans+Gujarati:wght@400;700&family=Noto+Sans+Devanagari:wght@400;700&family=Noto+Sans:wght@400;700&display=swap" rel="stylesheet">
@@ -836,10 +837,10 @@ try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&Array.isArray(d.
 /* ---------- ads (load only once a real AdSense ID is set) ---------- */
 $('yr').textContent=new Date().getFullYear();
 {const id=window.ADSENSE_CLIENT||'',real=/^ca-pub-\d{10,}$/.test(id);
-  document.querySelectorAll('.ad').forEach(el=>{if(!real){el.classList.add('ph');return}
-    const ins=document.createElement('ins');ins.className='adsbygoogle';ins.style.display='block';ins.dataset.adClient=id;ins.dataset.adSlot=el.dataset.slot;ins.dataset.adFormat='auto';ins.dataset.fullWidthResponsive='true';el.append(ins)});
-  if(real){const sc=document.createElement('script');sc.async=true;sc.crossOrigin='anonymous';sc.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+id;
-    sc.onload=()=>document.querySelectorAll('ins.adsbygoogle').forEach(()=>{try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(e){}});document.head.append(sc)}}
+  /* manual ad units: set real slot IDs from AdSense (Ads → By ad unit) in data-slot; until then Auto ads place ads and these boxes stay hidden */
+  document.querySelectorAll('.ad').forEach(el=>{const slot=el.dataset.slot||'';if(!real||!/^\d{10}$/.test(slot)||/^(\d)\1+$/.test(slot)){el.classList.add('hidden');return}
+    const ins=document.createElement('ins');ins.className='adsbygoogle';ins.style.display='block';ins.dataset.adClient=id;ins.dataset.adSlot=slot;ins.dataset.adFormat='auto';ins.dataset.fullWidthResponsive='true';el.append(ins);
+    try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(e){}})}
 initStyle();render();draw();modelNote();
 /* ---------- tabs ---------- */
 const TKEY='fsm-tab';

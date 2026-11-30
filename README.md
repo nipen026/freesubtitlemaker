@@ -9,7 +9,7 @@ site.css, logo.svg, favicon.svg, og-image.png, robots.txt, sitemap.xml, ads.txt
 ## Before going live (find and replace in all files)
 1. Site URL is `https://freesubtitlemaker.com` (custom domain via the CNAME file and GitHub Pages).
 2. `contact@freesubtitlemaker.com` works only after the domain and email forwarding are set up.
-3. After AdSense approval: `ca-pub-XXXXXXXXXXXXXXXX` -> your publisher ID (index.html, all pages' meta tag),
+3. AdSense publisher ID ca-pub-5569513112441496 is set (head script on every page, ads.txt). For manual ad units, put the slot IDs into data-slot of the .ad boxes in index.html.
    `pub-XXXXXXXXXXXXXXXX` in ads.txt, and the ad slot IDs `1111111111` / `2222222222` in index.html.
    Ads only load when a real ID is set; until then a dashed "Ad space" box shows.
 
