@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://nipen026.github.io/freesubtitlemaker/sitemap.xml
+Sitemap: https://freesubtitlemaker.com/sitemap.xml
