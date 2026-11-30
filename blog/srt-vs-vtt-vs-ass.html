@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SRT vs VTT vs ASS vs SBV: Which Subtitle Format Should You Use? | Free Subtitle Maker</title>
+<meta name="description" content="A plain comparison of the main subtitle formats (SRT, VTT, ASS, SBV and TTML), what each supports, and which one to pick for YouTube, websites, editing and Reels.">
+<link rel="canonical" href="https://freesubtitlemaker.com/blog/srt-vs-vtt-vs-ass.html">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Free Subtitle Maker">
+<meta property="og:title" content="SRT vs VTT vs ASS vs SBV: Which Subtitle Format Should You Use? | Free Subtitle Maker">
+<meta property="og:description" content="A plain comparison of the main subtitle formats (SRT, VTT, ASS, SBV and TTML), what each supports, and which one to pick for YouTube, websites, editing and Reels.">
+<meta property="og:url" content="https://freesubtitlemaker.com/blog/srt-vs-vtt-vs-ass.html">
+<meta property="og:image" content="https://freesubtitlemaker.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="google-adsense-account" content="ca-pub-5569513112441496">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5569513112441496" crossorigin="anonymous"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&family=Noto+Sans+Gujarati:wght@400;700&family=Noto+Sans+Devanagari:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../site.css">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "BlogPosting", "headline": "SRT vs VTT vs ASS vs SBV: Which Subtitle Format Should You Use?", "description": "A plain comparison of the main subtitle formats (SRT, VTT, ASS, SBV and TTML), what each supports, and which one to pick for YouTube, websites, editing and Reels.", "datePublished": "2026-11-30", "dateModified": "2026-11-30", "mainEntityOfPage": "https://freesubtitlemaker.com/blog/srt-vs-vtt-vs-ass.html", "image": "https://freesubtitlemaker.com/og-image.png", "author": {"@type": "Organization", "name": "Free Subtitle Maker", "url": "https://freesubtitlemaker.com/"}, "publisher": {"@type": "Organization", "name": "Free Subtitle Maker", "logo": {"@type": "ImageObject", "url": "https://freesubtitlemaker.com/og-image.png"}}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://freesubtitlemaker.com/"}, {"@type": "ListItem", "position": 2, "name": "Blog", "item": "https://freesubtitlemaker.com/blog/"}, {"@type": "ListItem", "position": 3, "name": "SRT vs VTT vs ASS vs SBV: Which Subtitle Format Should You Use?", "item": "https://freesubtitlemaker.com/blog/srt-vs-vtt-vs-ass.html"}]}]}</script>
+</head>
+<body>
+<nav class="nav" aria-label="Main">
+  <a class="brand" href="../"><img src="../logo.svg" alt="" width="30" height="30">Free Subtitle Maker</a>
+  <a href="../">Editor</a><a href="./">Blog</a><a href="../about.html">About</a><a href="../contact.html">Contact</a>
+</nav>
+<article class="post">
+<p class="crumb"><a href="../">Home</a> › <a href="./">Blog</a></p>
+<h1>SRT vs VTT vs ASS vs SBV: Which Subtitle Format Should You Use?</h1>
+<p class="meta">30 November 2026 · 5 min read</p>
+<p>All subtitle formats store the same core thing: text with a start and end time. They differ in where they work and how much styling they keep. Here is how to choose.</p>
+
+<h2>Quick answer</h2>
+<div class="scroll"><table>
+<thead><tr><th>Use it for</th><th>Best format</th></tr></thead>
+<tbody>
+<tr><td>YouTube, Facebook, VLC, most editors</td><td>SRT</td></tr>
+<tr><td>Your own website (HTML5 video)</td><td>VTT</td></tr>
+<tr><td>Coloured, positioned, styled subtitles</td><td>ASS</td></tr>
+<tr><td>YouTube’s own older format</td><td>SBV</td></tr>
+<tr><td>Broadcast and streaming deliveries</td><td>TTML / DFXP</td></tr>
+<tr><td>Instagram Reels, WhatsApp, Shorts</td><td>Burned into the video (MP4)</td></tr>
+</tbody></table></div>
+
+<h2>SRT</h2>
+<p>The universal format. Plain text, numbered blocks, times with a comma before milliseconds. Almost no styling. If you are unsure, use SRT. Read <a href="what-is-an-srt-file.html">what an SRT file is</a> for the details.</p>
+
+<h2>VTT (WebVTT)</h2>
+<p>The web standard. It starts with the word <code>WEBVTT</code> and uses a period before milliseconds. Browsers read it natively through the HTML <code>&lt;track&gt;</code> element, and it supports positioning and simple styling with CSS. YouTube accepts it too.</p>
+
+<h2>ASS (Advanced SubStation Alpha)</h2>
+<p>The styling format. An ASS file defines styles (font, size, colour, outline, shadow, background box, position) and applies them per line. It is popular for anime fansubs and karaoke effects and is read by VLC, mpv, Aegisub and ffmpeg. Free Subtitle Maker exports your chosen style, including any line with its own style, into the ASS file.</p>
+
+<h2>SBV</h2>
+<p>YouTube’s older simple format, with times like <code>0:00:01.000,0:00:03.500</code> on one line. Useful if you download captions from YouTube and want to re-upload them in the same format.</p>
+
+<h2>TTML and DFXP</h2>
+<p>XML-based formats used by broadcasters and some streaming platforms. You rarely need them unless a client or platform asks for one specifically.</p>
+
+<h2>What about Instagram and WhatsApp?</h2>
+<p>They do not accept subtitle files for normal posts. The subtitles have to be drawn onto the video itself, called burning in or hardcoding. See <a href="burn-subtitles-into-video.html">how to burn subtitles into a video</a>.</p>
+<div class="ctabox"><h2>Try it on your video</h2><p>Free Subtitle Maker makes subtitles in Gujarati, Hindi, English and 90+ languages, right in your browser. Free for videos up to 1 h 30 min.</p><a class="cta" href="../">Open the subtitle editor</a></div>
+<h2>More guides</h2>
+<ul class="rel"><li><a href="burn-subtitles-into-video.html">How to Burn Subtitles into a Video (Hardcoded Subtitles) for Free</a></li><li><a href="upload-subtitles-to-youtube.html">How to Upload Subtitles (SRT) to YouTube Step by Step</a></li><li><a href="subtitle-best-practices.html">Subtitle Best Practices: Line Length, Reading Speed and Timing</a></li></ul>
+</article>
+<footer>
+  <span>© 2026 Free Subtitle Maker</span>
+  <a href="../">Subtitle editor</a><a href="./">Blog</a><a href="../about.html">About</a><a href="../privacy.html">Privacy Policy</a><a href="../terms.html">Terms</a><a href="../contact.html">Contact</a>
+</footer>
+</body>
+</html>

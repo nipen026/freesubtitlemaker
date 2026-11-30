@@ -1,4 +1,4 @@
-:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#151413);--panel:light-dark(#fff,#1f1d1b);--ink:light-dark(#151413,#ece8e2);--mute:light-dark(#5f5a54,#a39d95);--line:light-dark(#d3cec7,#34312d);--acc:#c8371e}
+:root{color-scheme:light dark;--bg:light-dark(#f3f4f8,#0e1117);--panel:light-dark(#fff,#161a22);--ink:light-dark(#1b2130,#e7eaf0);--mute:light-dark(#646d80,#98a1b3);--line:light-dark(#e1e4eb,#262c38);--acc:#e5484d}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Schibsted Grotesk","Noto Sans Gujarati",system-ui,sans-serif;overflow-x:clip}
@@ -16,3 +16,25 @@ a{color:var(--acc)}
 .ad{max-width:760px;margin:0 auto 24px;min-height:110px;border:1px dashed var(--line);border-radius:10px;display:grid;place-items:center;color:var(--mute);font-size:13px}
 footer{padding:24px max(5vw,16px);display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
 footer a{color:var(--ink)}
+/* blog */
+:root{--acc:#e5484d}
+.post{max-width:760px}
+.post .crumb{font-size:14px;color:var(--mute);margin:0 0 12px}
+.post .crumb a{color:var(--mute)}
+.post .meta{color:var(--mute);font-size:14px;margin:0 0 24px}
+.post h2{font-size:24px;margin:36px 0 8px;line-height:1.2}
+.post li{margin:6px 0}
+.post pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;overflow-x:auto;font-size:14px}
+.post code{font-family:ui-monospace,Menlo,monospace;font-size:.92em}
+.post table{border-collapse:collapse;width:100%;font-size:15px}
+.post th,.post td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top}
+.scroll{overflow-x:auto}
+.ctabox{margin:40px 0 8px;padding:20px;border-radius:14px;background:var(--panel);border:1px solid var(--line)}
+.ctabox h2{margin:0 0 6px}
+.rel{padding-left:20px}
+.cards{list-style:none;padding:0;display:grid;gap:14px;margin:24px 0 0}
+.cards a{display:block;padding:18px 20px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);text-decoration:none}
+.cards a:hover{border-color:var(--acc)}
+.cards h2{font-size:20px;margin:0 0 6px;line-height:1.25}
+.cards p{margin:0 0 8px;color:var(--mute);font-size:15px}
+.cards span{color:var(--acc);font-weight:600;font-size:14px}
