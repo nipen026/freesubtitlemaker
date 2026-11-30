@@ -35,15 +35,16 @@ window.ADSENSE_CLIENT='ca-pub-XXXXXXXXXXXXXXXX';
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&family=Noto+Sans+Gujarati:wght@400;700&family=Noto+Sans+Devanagari:wght@400;700&family=Noto+Sans:wght@400;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: a calm, precise editing desk; tool first, no decoration.
+/* VOICE: a calm, precise editing desk; tool first, no decoration. (v2: app layout, cool neutrals + brand red)
    IDEA: a film editor's bench: monitor on the left, cue sheet on the right, timeline strip below.
    PICTURE: the working editor itself, video monitor with live subtitle and waveform with cue blocks.
    COLOUR and TYPE: stone paper or graphite night, brick red accent, Schibsted Grotesk (+ Noto Sans Gujarati).
    LAYOUT: two columns above 900px, timeline band full width; stacks to monitor, controls, cues on phones. */
 :root{color-scheme:light dark;
---bg:light-dark(#e7e4df,#151413);--panel:light-dark(#fff,#1f1d1b);--ink:light-dark(#151413,#ece8e2);
---mute:light-dark(#5f5a54,#a39d95);--line:light-dark(#d3cec7,#34312d);--acc:#c8371e;--acc2:light-dark(#f6ddd6,#3a1d17);
---wave:light-dark(#9b948b,#5b5650);--cue:light-dark(rgba(200,55,30,.18),rgba(232,90,60,.25))}
+--bg:light-dark(#f3f4f8,#0e1117);--panel:light-dark(#ffffff,#161a22);--ink:light-dark(#1b2130,#e7eaf0);
+--mute:light-dark(#646d80,#98a1b3);--line:light-dark(#e1e4eb,#262c38);--acc:#e5484d;--acc2:light-dark(#fdeced,#3a1d22);
+--soft:light-dark(#f7f8fb,#11151c);--stage:#0b0d12;
+--wave:light-dark(#aab2c2,#4a5263);--cue:light-dark(rgba(229,72,77,.16),rgba(229,72,77,.26))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk","Noto Sans Gujarati",system-ui,sans-serif;overflow-x:clip}
@@ -156,33 +157,109 @@ footer a{color:var(--ink)}
 .sgrid output{color:var(--ink);font-weight:600}
 .cue .tag{grid-column:2;font-size:12px;color:var(--acc);font-weight:600}
 @media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+
+/* ---------- app layout v2 ---------- */
+body{font-size:15px}
+.top{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px max(1.5vw,12px);background:var(--panel);border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(0,0,0,.02)}
+.top .brand{margin-right:8px;font-size:18px}
+.top .links{display:flex;gap:16px}
+.top .links a{color:var(--mute);text-decoration:none;font-weight:600;font-size:14px}
+.top .links a:hover{color:var(--ink)}
+.i{width:18px;height:18px;fill:currentColor}
+.btn.ghost{background:transparent}
+button,.btn{border-radius:10px}
+button:hover,.btn:hover{border-color:var(--mute)}
+button.pri:hover,.btn.pri:hover{filter:brightness(1.06);border-color:var(--acc)}
+.app{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(360px,1fr);gap:14px;padding:14px max(1.5vw,12px);height:calc(100vh - var(--toph,61px));min-height:560px}
+.stage{display:flex;flex-direction:column;gap:10px;min-height:0}
+.stage .mon{flex:1 1 auto;aspect-ratio:auto;min-height:220px;background:var(--stage);border-radius:14px}
+.stage .transport{margin:0;border-radius:14px;padding:6px 10px}
+.stage .tl{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 10px 10px;flex:none}
+.tlh{display:flex;align-items:center;gap:12px}
+.tlh .tlhint{flex:1}
+.zoom{display:flex;align-items:center;gap:6px}.zoom input{width:120px;accent-color:var(--acc)}
+.tl .fig{height:96px;margin-top:6px;background:var(--soft)}
+.side{background:var(--panel);border:1px solid var(--line);border-radius:14px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--line);background:var(--soft);flex:none}
+.tabs button{border:0;border-radius:0;background:transparent;min-height:52px;justify-content:center;font-size:14px;color:var(--mute);border-bottom:3px solid transparent;padding:0 6px;gap:6px}
+.tabs button:hover{color:var(--ink);border-color:transparent;border-bottom-color:var(--line)}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc);background:var(--panel)}
+.tabs .n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--line);color:var(--ink);font-size:11px}
+.tabs button[aria-selected=true] .n{background:var(--acc);color:#fff}
+.tabs .cnt{font-size:12px;color:var(--mute);font-weight:600}
+.tabp{display:none;flex:1;min-height:0;overflow:auto;padding:16px}
+.tabp.on{display:block}
+#tab-lines.on{display:flex;flex-direction:column;padding:0}
+.tabp h2{font-size:19px;margin:0 0 4px;font-weight:800}
+.lead{margin:0 0 12px;color:var(--mute);font-size:14px}
+.lhead{padding:12px 12px 8px;border-bottom:1px solid var(--line);flex:none}
+.lhead .tools{margin:0}
+.lhead .tools button{min-height:38px;padding:0 11px;font-size:14px}
+#bAdd{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.more{margin-top:8px;font-size:14px}
+.more summary{font-size:13px;font-weight:600;color:var(--mute);min-height:0}
+.more .row{margin-top:8px}
+.tabp .list{flex:1;min-height:0;overflow:auto;padding:8px}
+.keysd{padding:8px 12px;border-top:1px solid var(--line);margin:0;flex:none}
+.keysd .keys{padding:6px 0 0}
+.cue{border-radius:10px;margin-bottom:2px}
+.cue:hover{background:var(--soft)}
+.cue.on{background:var(--acc2);border-color:transparent;box-shadow:inset 3px 0 0 var(--acc)}
+.cue.sel{border-color:var(--acc)}
+.cue textarea{background:var(--panel)}
+#tab-auto .row,#tab-export .row{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+#tab-auto .row label,#tab-export .row label{font-size:13px;font-weight:600;color:var(--mute)}
+#tab-auto select,#tab-export select{width:100%}
+#bGen,#bExport{width:100%;min-height:50px;font-size:16px;justify-content:center}
+#tab-export .row .row{display:flex;flex-wrap:wrap}
+#tab-export #bExport{flex:1 1 200px}
+.presets button{background:var(--soft);color:var(--ink);border-color:var(--line);min-height:40px;font-size:14px}
+.presets button:hover{border-color:var(--acc)}
+.seg button{min-height:38px;font-size:14px}
+.sgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.intro2{padding:28px max(5vw,16px) 0;max-width:1080px;margin:0 auto}
+.intro2 h1{font-size:clamp(26px,3.4vw,40px);line-height:1.08;margin:0 0 8px;letter-spacing:-.015em;text-wrap:balance}
+.intro2 p{color:var(--mute);margin:0 0 8px;max-width:68ch}
+.ad{margin:18px max(1.5vw,12px)}
+.seo{background:var(--panel)}
+.steps li{border-top-color:var(--acc)}
+.feat li{background:var(--soft)}
+footer{background:var(--soft)}
+@media(max-width:1000px){.top .links{display:none}}
+@media(max-width:900px){
+  .app{grid-template-columns:minmax(0,1fr);height:auto;min-height:0;padding:0 0 14px;gap:0}
+  .stage{position:sticky;top:var(--toph,57px);z-index:10;background:var(--bg);padding:8px 10px;gap:6px;box-shadow:0 6px 12px -10px rgba(0,0,0,.4)}
+  .stage .mon{aspect-ratio:16/9;flex:none;min-height:0;max-height:38vh;width:100%}
+  .stage .transport{padding:4px 8px;gap:6px}.stage .transport .ic{width:38px;height:38px}.stage .transport .ic.play{width:44px;height:44px}
+  #tRate,#tMute{display:none}
+  .stage .transport{flex-wrap:nowrap}.stage .tt{display:none}#tSeek{flex:1 1 auto}
+  .stage .tl{padding:4px 6px}.tl .fig{height:44px;margin:0}.tlh{display:none}
+  .stage .mon{max-height:30vh}
+  .side{margin:10px;min-height:60vh}
+  .tabp{overflow:visible}.tabp .list{overflow:visible}
+  .top .brand span{display:none}
+}
+@media(max-width:600px){.top{gap:8px}.top .stat{display:none}.top .btn{min-height:38px;padding:0 10px;font-size:14px}.tabs button{font-size:13px;min-height:48px}.tabs .n{display:none}.sgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 </style>
 </head>
 <body>
-<nav class="nav" aria-label="Main">
-  <a class="brand" href="./"><img src="logo.svg" alt="" width="30" height="30">Free Subtitle Maker</a>
-  <a href="#how">How it works</a><a href="#faq">FAQ</a><a href="about.html">About</a><a href="contact.html">Contact</a>
-</nav>
-<div class="intro">
-  <h1>Free subtitle generator: auto and manual</h1>
-  <p>AI subtitles in Gujarati, Hindi, English and 90+ languages. Your video never leaves your device.</p>
-  <span class="badge">Free: videos up to 1 h 30 min</span>
-</div>
-<header>
-  <label class="btn pri" for="fMedia">Open video</label>
+<header class="top">
+  <a class="brand" href="./"><img src="logo.svg" alt="" width="30" height="30"><span>Free Subtitle Maker</span></a>
+  <label class="btn pri" for="fMedia"><svg viewBox="0 0 24 24" class="i"><path d="M4 5h11l5 4v10H4z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 9v6l5-3z"/></svg>Open video</label>
   <input id="fMedia" type="file" accept="video/*,audio/*" class="hidden">
-  <label class="btn" for="fSub">Import subtitle file</label>
+  <label class="btn ghost" for="fSub">Import subtitles</label>
   <input id="fSub" type="file" accept=".srt,.vtt,.sbv,text/plain" class="hidden">
   <span class="sp"></span>
-  <span class="stat" id="stat">Your work is saved in this browser automatically</span>
+  <span class="stat" id="stat">Saved automatically</span>
+  <nav class="links" aria-label="Main"><a href="#how">How it works</a><a href="#faq">FAQ</a><a href="about.html">About</a></nav>
 </header>
 
-<main>
-  <section>
+<div class="app">
+  <section class="stage">
     <div class="mon" id="mon">
       <video id="vid" playsinline></video>
       <canvas id="ovc" class="ovc"></canvas>
-      <div class="drop" id="drop"><div><b>Drop a video or audio file here</b>or click to choose one. The file stays on your computer.</div></div>
+      <div class="drop" id="drop"><div><b>Drop a video here</b>or click to choose a file<br><small>Free for videos up to 1 h 30 min · never uploaded</small></div></div>
     </div>
     <div class="transport card" id="transport">
       <button id="tBack" class="ic" aria-label="Back 5 seconds" title="Back 5 s (Alt+Left)"><svg viewBox="0 0 24 24"><path d="M11 6 4 12l7 6zM20 6l-7 6 7 6z"/></svg></button>
@@ -193,16 +270,23 @@ footer a{color:var(--ink)}
       <select id="tRate" aria-label="Playback speed"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
       <button id="tMute" class="ic" aria-label="Mute" title="Mute"><svg viewBox="0 0 24 24" id="tMuteIco"><path d="M4 9h4l5-4v14l-5-4H4zM16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 9h4l5-4v14l-5-4H4z"/></svg></button>
     </div>
-    <div class="tools">
-      <button id="bAdd" title="Ctrl+Enter">+ Add line here</button>
-      <button id="bSplit" title="Ctrl+K">Split line</button>
-      <button id="bMerge" title="Ctrl+M">Join with next</button>
-      <button id="bDel" title="Ctrl+Delete">Delete line</button>
-      <button id="bUndo" title="Ctrl+Z">Undo</button>
-      <button id="bRedo" title="Ctrl+Shift+Z">Redo</button>
+    <div class="tl">
+      <div class="tlh"><span class="stat" id="tcode">00:00:00.000</span><span class="stat tlhint">Drag blocks to retime</span><label class="zoom stat">Zoom <input type="range" id="zoom" min="10" max="400" value="80"></label></div>
+      <div class="fig" id="fig"><canvas id="cv"></canvas></div>
     </div>
-    <div class="card ai">
-      <h2><span class="num">1</span>Make subtitles automatically</h2>
+  </section>
+
+  <aside class="side">
+    <div class="tabs" role="tablist">
+      <button role="tab" data-tab="auto" id="tb-auto"><span class="n">1</span>Auto</button>
+      <button role="tab" data-tab="lines" id="tb-lines"><span class="n">2</span>Edit <span class="cnt" id="count"></span></button>
+      <button role="tab" data-tab="style" id="tb-style"><span class="n">3</span>Style</button>
+      <button role="tab" data-tab="export" id="tb-export"><span class="n">4</span>Download</button>
+    </div>
+
+    <div class="tabp" id="tab-auto" role="tabpanel">
+      <h2>Make subtitles automatically</h2>
+      <p class="lead">Pick the language spoken in the video and press the button. The AI runs on your computer.</p>
       <div class="row">
         <label>Spoken language<select id="lang"></select></label>
         <label>Quality<select id="model">
@@ -217,9 +301,33 @@ footer a{color:var(--ink)}
       <div class="msg" id="aiMsg">Open a video to start. The AI runs on your computer, so your video is never uploaded.</div>
       <div class="msg" id="mdlMsg"></div>
       <div class="msg" id="tipMsg"></div>
+    
     </div>
-    <div class="card ai sty" id="sty">
-      <h2><span class="num">2</span>Subtitle style</h2>
+
+    <div class="tabp" id="tab-lines" role="tabpanel">
+      <div class="lhead">
+        <div class="tools">
+      <button id="bAdd" title="Ctrl+Enter">+ Add line here</button>
+      <button id="bSplit" title="Ctrl+K">Split line</button>
+      <button id="bMerge" title="Ctrl+M">Join with next</button>
+      <button id="bDel" title="Ctrl+Delete">Delete line</button>
+      <button id="bUndo" title="Ctrl+Z">Undo</button>
+      <button id="bRedo" title="Ctrl+Shift+Z">Redo</button>
+    </div>
+        <details class="more"><summary>More: shift all timings, clear</summary>
+          <div class="row">
+            <label>Shift all (seconds)<input type="number" id="shift" step="0.1" value="0.5" style="width:100px"></label>
+            <label>&nbsp;<span class="row"><button id="bEarlier">Earlier</button><button id="bLater">Later</button></span></label>
+            <label>&nbsp;<button id="bClear">Clear all</button></label>
+          </div>
+        </details>
+      </div>
+      <div class="list" id="list"></div>
+      <details class="more keysd"><summary>Keyboard shortcuts</summary><p class="keys">Shortcuts: <kbd>Ctrl</kbd>+<kbd>Space</kbd> play/pause · <kbd>Ctrl</kbd>+<kbd>Enter</kbd> new line · <kbd>Ctrl</kbd>+<kbd>[</kbd> / <kbd>]</kbd> set start/end of selected line to playhead · <kbd>Ctrl</kbd>+<kbd>K</kbd> split · <kbd>Ctrl</kbd>+<kbd>M</kbd> join · <kbd>Alt</kbd>+<kbd>←</kbd>/<kbd>→</kbd> seek 1s · On the timeline drag a block to move it, drag its edges to retime, scroll to pan, Ctrl+scroll to zoom.</p></details>
+    </div>
+
+    <div class="tabp" id="tab-style" role="tabpanel">
+      <h2>Subtitle style</h2>
       <div class="seg" role="group" aria-label="Apply style to">
         <button id="apAll" class="on" aria-pressed="true">All lines</button><button id="apLine" aria-pressed="false">Only the selected line</button>
         <span class="stat" id="apInfo"></span>
@@ -242,9 +350,11 @@ footer a{color:var(--ink)}
       </div>
       <div class="row" style="margin-top:8px"><button id="sReset">Reset style</button><button id="sClearLine" class="hidden">Use main style for this line</button></div>
       <p class="msg">The preview on the video shows exactly how the subtitles will look in the downloaded MP4. ASS files keep the style too; SRT and VTT are plain text, so players use their own look.</p>
+    
     </div>
-    <div class="card ai">
-      <h2><span class="num">3</span>Download</h2>
+
+    <div class="tabp" id="tab-export" role="tabpanel">
+      <h2>Download</h2>
       <div class="row">
         <label>What to download<select id="fmt">
           <optgroup label="Video">
@@ -263,31 +373,15 @@ footer a{color:var(--ink)}
       </div>
       <div class="bar hidden" id="vBar"><i id="vProg"></i></div>
       <div class="msg" id="vMsg"></div>
+    
     </div>
-  </section>
+  </aside>
+</div>
 
-  <section class="card cues">
-    <div class="hd">
-      <h2>Subtitle lines <span class="stat" id="count"></span></h2>
-      <div class="row">
-        <label>Shift all (s)<input type="number" id="shift" step="0.1" value="0.5" style="width:90px"></label>
-        <label>&nbsp;<span class="row"><button id="bEarlier">Earlier</button><button id="bLater">Later</button></span></label>
-        <label>&nbsp;<button id="bClear">Clear all</button></label>
-      </div>
-    </div>
-    <div class="list" id="list"></div>
-  </section>
-</main>
-
-<section class="card tl">
-  <div class="row">
-    <span class="stat" id="tcode">00:00:00.000</span>
-    <label class="row stat">Zoom <input type="range" id="zoom" min="10" max="400" value="80" style="width:160px"></label>
-  </div>
-  <div class="fig" id="fig"><canvas id="cv"></canvas></div>
+<section class="intro2">
+  <h1>Free subtitle generator: auto and manual</h1>
+  <p>AI subtitles in Gujarati, Hindi, English and 90+ languages. Free for videos up to 1 h 30 min, and your video never leaves your device.</p>
 </section>
-
-<p class="keys">Shortcuts: <kbd>Ctrl</kbd>+<kbd>Space</kbd> play/pause · <kbd>Ctrl</kbd>+<kbd>Enter</kbd> new line · <kbd>Ctrl</kbd>+<kbd>[</kbd> / <kbd>]</kbd> set start/end of selected line to playhead · <kbd>Ctrl</kbd>+<kbd>K</kbd> split · <kbd>Ctrl</kbd>+<kbd>M</kbd> join · <kbd>Alt</kbd>+<kbd>←</kbd>/<kbd>→</kbd> seek 1s · On the timeline drag a block to move it, drag its edges to retime, scroll to pan, Ctrl+scroll to zoom.</p>
 
 <div class="ad" data-slot="1111111111"><span>Advertisement</span></div>
 
@@ -397,7 +491,7 @@ function changed(rebuild=true){sortCues();if(rebuild)render();draw();overlay();s
 
 /* ---------- cue list ---------- */
 function render(){
-  $('count').textContent=cues.length?`(${cues.length})`:'';
+  $('count').textContent=cues.length?cues.length:'';
   if(!cues.length){list.innerHTML='<div class="empty">No lines yet. Press “Make subtitles”, add a line with “+ Add line here”, or import a subtitle file.</div>';return}
   list.innerHTML=cues.map((c,i)=>`<div class="cue" data-i="${i}">
     <div class="n">${i+1}</div>
@@ -429,7 +523,7 @@ function overlay(){const o=$('ovc'),mon=$('mon'),MW=mon.clientWidth,MH=mon.clien
   const g=o.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);if(vid.currentSrc||cues.length)drawSub(g,W,H,vid.currentTime)}
 
 /* ---------- edit actions ---------- */
-function addAt(){const t=vid.currentTime||0;snap();const nxt=cues.find(c=>c.s>t);const e=Math.min(t+2.5,nxt?nxt.s:Infinity,duration||Infinity);
+function addAt(){showTab('lines');const t=vid.currentTime||0;snap();const nxt=cues.find(c=>c.s>t);const e=Math.min(t+2.5,nxt?nxt.s:Infinity,duration||Infinity);
   const c={s:t,e:e>t+.2?e:t+2.5,t:''};cues.push(c);changed();sel=cues.indexOf(c);focusSel()}
 function focusSel(){const el=list.querySelector(`.cue[data-i="${sel}"] textarea`);if(el){el.focus();el.scrollIntoView({block:'nearest'})}markActive(false);draw()}
 function cur(){if(sel>=0&&cues[sel])return sel;const t=vid.currentTime;return cues.findIndex(c=>t>=c.s&&t<c.e)}
@@ -476,7 +570,7 @@ async function loadMedia(file){
   if(newKey!==mediaKey){const prev=projects()[newKey];const had=cues.length;
     if(had||prev){snap();cues=prev?prev.cues.map(c=>({s:c.s,e:c.e,t:String(c.t||''),...(c.st&&typeof c.st==='object'?{st:c.st}:{})})):[];sel=-1}
     mediaKey=newKey;mediaName=file.name.replace(/\.[^.]+$/,'')||'subtitles';render();draw();overlay();
-    noteUntil=Date.now()+8000;$('stat').textContent=prev?`Loaded your ${cues.length} saved lines for this video`:had?'New video, new empty subtitle list. Your earlier lines are saved and come back if you open that video again.':'New video';}
+    showTab(cues.length?'lines':'auto');noteUntil=Date.now()+8000;$('stat').textContent=prev?`Loaded your ${cues.length} saved lines for this video`:had?'New video, new empty subtitle list. Your earlier lines are saved and come back if you open that video again.':'New video';}
   else mediaName=file.name.replace(/\.[^.]+$/,'')||'subtitles';
   vid.src=url;$('drop').classList.add('hide');peaks=null;pcm=null;draw();
   $('aiMsg').textContent='Reading audio…';
@@ -520,7 +614,7 @@ function parseSub(txt){txt=txt.replace(/\r/g,'').replace(/^\uFEFF/,'');const out
   for(const blk of txt.split(/\n\s*\n/)){const ls=blk.split('\n');const k=ls.findIndex(l=>l.includes('-->'));if(k<0)continue;
     const [a,b]=ls[k].split('-->');const s=parseT(a),e=parseT(b.trim().split(/\s+/)[0]);if(s==null||e==null)continue;
     out.push({s,e,t:ls.slice(k+1).join('\n').replace(/<[^>]+>/g,'').trim()})}return out}
-async function importSub(f){const c=parseSub(await f.text());if(!c.length){$('stat').textContent='No subtitle lines found in that file';return}snap();cues=c;sel=-1;changed()}
+async function importSub(f){const c=parseSub(await f.text());if(!c.length){$('stat').textContent='No subtitle lines found in that file';return}snap();cues=c;sel=-1;changed();showTab('lines')}
 $('fSub').onchange=e=>{importSub(e.target.files[0]);e.target.value=''};
 function assT(t){const cs=Math.round(t*100),h=Math.floor(cs/360000),m=Math.floor(cs/6000)%60,s=Math.floor(cs/100)%60;return `${h}:${pad(m)}:${pad(s)}.${pad(cs%100)}`}
 const LCODE={gujarati:'gu',hindi:'hi',english:'en',marathi:'mr',bengali:'bn',tamil:'ta',telugu:'te',kannada:'kn',malayalam:'ml',punjabi:'pa',urdu:'ur',nepali:'ne',arabic:'ar',spanish:'es',french:'fr',german:'de',portuguese:'pt',russian:'ru',japanese:'ja',korean:'ko',chinese:'zh',indonesian:'id',turkish:'tr'};
@@ -695,7 +789,7 @@ function onEngine(m){
   if(m.type==='run'){setProg(0);const est=Math.max(5,pcm.length/16000*(m.gpu?.15:.6));const t0=Date.now();clearInterval(ticker);
     ticker=setInterval(()=>{const sec=(Date.now()-t0)/1000,p=Math.min(95,sec/est*100);setProg(p);
       say(`Step 2 of 2: Listening and writing subtitles… about ${p.toFixed(0)}% done${sec>est?' (almost there)':''}. You can keep editing other things.`)},700)}
-  if(m.type==='done'){clearInterval(ticker);setProg(100);const nc=toCues(m.chunks);snap();cues=nc;sel=-1;changed();
+  if(m.type==='done'){clearInterval(ticker);setProg(100);const nc=toCues(m.chunks);snap();cues=nc;sel=-1;changed();if(nc.length)showTab('lines');
     const all=nc.map(c=>c.t).join(' '),L=$('lang').value;let warn='';
     if(L==='hindi'&&/[؀-ۿ]/.test(all)&&!/[ऀ-ॿ]/.test(all))warn=' The text came out in Urdu script. Choose Hindi as the language and “Best” quality, then try again.';
     else if(L==='hindi'&&!/[ऀ-ॿ]/.test(all)&&$('task').value==='transcribe')warn=' The text is not in Hindi letters. Check that the language is Hindi and use “Best” quality.';
@@ -747,6 +841,15 @@ $('yr').textContent=new Date().getFullYear();
   if(real){const sc=document.createElement('script');sc.async=true;sc.crossOrigin='anonymous';sc.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+id;
     sc.onload=()=>document.querySelectorAll('ins.adsbygoogle').forEach(()=>{try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(e){}});document.head.append(sc)}}
 initStyle();render();draw();modelNote();
+/* ---------- tabs ---------- */
+const TKEY='fsm-tab';
+function showTab(n){document.querySelectorAll('.tabs [role=tab]').forEach(b=>{const on=b.dataset.tab===n;b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1});
+  document.querySelectorAll('.tabp').forEach(p=>p.classList.toggle('on',p.id==='tab-'+n));try{localStorage.setItem(TKEY,n)}catch(e){}overlay()}
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[role=tab]');if(b)showTab(b.dataset.tab)});
+document.querySelector('.tabs').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const t=[...document.querySelectorAll('.tabs [role=tab]')],i=t.findIndex(b=>b.getAttribute('aria-selected')==='true');
+  const n=t[(i+(e.key==='ArrowRight'?1:t.length-1))%t.length];showTab(n.dataset.tab);n.focus()});
+const topRO=new ResizeObserver(()=>document.documentElement.style.setProperty('--toph',document.querySelector('.top').offsetHeight+'px'));topRO.observe(document.querySelector('.top'));
+{let t='';try{t=localStorage.getItem(TKEY)||''}catch(e){}showTab(['auto','lines','style','export'].includes(t)?t:(cues.length?'lines':'auto'))}
 }
 </script>
 </body>
