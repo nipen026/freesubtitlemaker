@@ -1,0 +1,13 @@
+name = "freesubtitlemaker-api"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+PROVIDER = "groq"
+ALLOWED_ORIGINS = "https://freesubtitlemaker.com,https://www.freesubtitlemaker.com"
+DAILY_MINUTES = "120"
+
+# Daily limit per visitor: create a KV namespace and put its id here
+# [[kv_namespaces]]
+# binding = "LIMITS"
+# id = "PUT_KV_NAMESPACE_ID_HERE"

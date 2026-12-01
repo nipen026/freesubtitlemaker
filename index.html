@@ -25,7 +25,7 @@
 {"@type":"FAQPage","mainEntity":[
 {"@type":"Question","name":"Is Free Subtitle Maker free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Free Subtitle Maker is free for videos up to 1 hour 30 minutes. There is no sign-up and no watermark."}},
 {"@type":"Question","name":"Can it make Gujarati or Hindi subtitles?","acceptedAnswer":{"@type":"Answer","text":"Yes. Choose Gujarati or Hindi as the language and the Small model for the best accuracy, then correct any mistakes in the editor."}},
-{"@type":"Question","name":"Is my video uploaded to a server?","acceptedAnswer":{"@type":"Answer","text":"No. The video stays on your device. Speech recognition runs inside your browser."}},
+{"@type":"Question","name":"Is my video uploaded to a server?","acceptedAnswer":{"@type":"Answer","text":"No. The video stays on your device. With Cloud AI only the sound is sent to our speech service to write the subtitles, and it is not stored. With the On this device option, speech recognition runs fully inside your browser."}},
 {"@type":"Question","name":"Which subtitle formats can I download?","acceptedAnswer":{"@type":"Answer","text":"SRT, WebVTT (VTT), ASS and plain text. You can also import existing SRT or VTT files to edit them."}}
 ]}]}
 </script>
@@ -292,9 +292,10 @@ footer{background:var(--soft)}
       <div class="row">
         <label>Spoken language<select id="lang"></select></label>
         <label>Quality<select id="model">
-          <option value="onnx-community/whisper-tiny">Fast (smallest download, rough)</option>
-          <option value="onnx-community/whisper-base">Balanced</option>
-          <option value="onnx-community/whisper-small" selected>Best, recommended for Hindi and Gujarati</option>
+          <option value="cloud" id="optCloud">Cloud AI: most accurate, no download (recommended)</option>
+          <option value="onnx-community/whisper-tiny">On this device: Fast (small download, rough)</option>
+          <option value="onnx-community/whisper-base">On this device: Balanced</option>
+          <option value="onnx-community/whisper-small" selected>On this device: Best for Hindi and Gujarati</option>
         </select></label>
         <label>Subtitles in<select id="task"><option value="transcribe">Same language as spoken</option><option value="translate">English (translate)</option></select></label>
         <label>&nbsp;<button id="bGen" class="pri" disabled>Make subtitles</button></label>
@@ -414,7 +415,7 @@ footer{background:var(--soft)}
   <h2>Questions people ask</h2>
   <details><summary>Is Free Subtitle Maker really free?</summary><p>Yes. It is free for videos up to 1 hour 30 minutes, with no sign-up and no watermark. Longer videos can be split into parts.</p></details>
   <details><summary>Can it make Gujarati or Hindi subtitles?</summary><p>Yes. Choose the language and the Small model for the best accuracy. AI subtitles are a first draft, so read them once and fix any mistakes.</p></details>
-  <details><summary>Is my video uploaded anywhere?</summary><p>No. The video stays on your device. Only the speech model is downloaded once from Hugging Face and then cached by your browser.</p></details>
+  <details><summary>Is my video uploaded anywhere?</summary><p>No. The video stays on your device. With Cloud AI, only the sound is sent to our speech service to write the subtitles, and it is not stored. If you prefer that nothing leaves your computer, choose an “On this device” quality: the AI then runs fully in your browser.</p></details>
   <details><summary>How long does auto-generate take?</summary><p>It depends on your computer. With a recent graphics card (WebGPU) it is usually faster than the video's length; on older laptops a long video can take a while, so try the Tiny or Base model first.</p></details>
   <details><summary>Which formats can I download?</summary><p>SRT, WebVTT (VTT), ASS and plain text. SRT works on YouTube, Facebook, Premiere Pro, DaVinci Resolve and VLC.</p></details>
   <details><summary>How do I put subtitles on YouTube?</summary><p>Download the SRT file, open YouTube Studio, choose Subtitles for your video, then Upload file and pick the SRT.</p></details>
@@ -743,7 +744,7 @@ const SKEY='fsm-ai-settings';
 try{const st=JSON.parse(localStorage.getItem(SKEY)||'{}');for(const k of ['lang','model','task'])if(st[k]!=null&&[...$(k).options].some(o=>o.value===st[k]))$(k).value=st[k]}catch(e){}
 function tip(){const l=$('lang').value,m=$('model').value,t=$('task').value,out=[];
   if(!l)out.push('Tip: choose the spoken language (for example Hindi). Auto-detect often picks the wrong language on short clips and Shorts with music.');
-  if(['hindi','gujarati','marathi','bengali','tamil','telugu','kannada','malayalam','punjabi','urdu','nepali'].includes(l)&&!m.endsWith('small'))out.push('Tip: for Indian languages pick “Best” quality; the smaller ones make many mistakes.');
+  if(['hindi','gujarati','marathi','bengali','tamil','telugu','kannada','malayalam','punjabi','urdu','nepali'].includes(l)&&!m.endsWith('small')&&m!=='cloud')out.push('Tip: for Indian languages pick “Best” quality; the smaller ones make many mistakes.');
   if(t==='translate')out.push('Note: “English (translate)” turns the speech into English subtitles. Pick “Same language as spoken” to get Hindi words.');
   $('tipMsg').textContent=out.join(' ');$('tipMsg').className='msg'+(out.length?' err':'')}
 for(const k of ['lang','model','task'])$(k).addEventListener('change',()=>{try{localStorage.setItem(SKEY,JSON.stringify({lang:$('lang').value,model:$('model').value,task:$('task').value}))}catch(e){}tip()});
@@ -781,6 +782,7 @@ function markReady(m){try{const r=readyModels();if(!r.includes(m)){r.push(m);loc
 async function isCached(m){if(readyModels().includes(m))return true;try{if(!window.caches)return false;const c=await caches.open('transformers-cache');const k=await c.keys();return k.some(r=>r.url.includes(m+'/'))}catch(e){return false}}
 const sizeOf=()=>'one-time download';
 async function modelNote(){const m=$('model').value,el=$('mdlMsg');
+  if(m==='cloud'){el.textContent='✓ Nothing to download. The AI runs on our server; only the sound of your video is sent, and it is not stored.';el.className='msg ok';return}
   if(loadedModel===m){el.textContent='✓ The AI is ready. Press “Make subtitles”.';el.className='msg ok';return}
   if(await isCached(m)){el.textContent='✓ The AI is already saved on this device, so it starts in a few seconds.';el.className='msg ok'}
   else{el.textContent=`The first time, the AI downloads once (Fast is the smallest, Best the largest). After that it is saved on this device and starts quickly.`;el.className='msg'}}
@@ -788,7 +790,7 @@ $('model').onchange=()=>{modelNote();maybePreload()};
 function setProg(p){$('prog').style.width=Math.max(0,Math.min(100,p))+'%'}
 function say(t,cls){const m=$('aiMsg');m.textContent=t;m.className='msg'+(cls?' '+cls:'')}
 let wasCached=false;
-function onEngine(m){
+function onEngine(m){if(m.type==='error')return onEngineErr(m);
   if(m.type==='prep'&&!preloading)say(wasCached?'Step 1 of 2: Starting the AI from this device…':`Step 1 of 2: Downloading the AI (${sizeOf()}, first time only)…`);
   if(m.type==='load'&&!preloading){setProg(m.pct);say(wasCached?`Step 1 of 2: Starting the AI from this device… ${m.pct.toFixed(0)}%`:`Step 1 of 2: Downloading the AI, first time only… ${m.pct.toFixed(0)}% of ${m.mb.toFixed(0)} MB`)}
   if(m.type==='loaded'){loadedModel=m.model;markReady(m.model);if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
@@ -796,15 +798,18 @@ function onEngine(m){
   if(m.type==='run'){setProg(0);const est=Math.max(5,pcm.length/16000*(m.gpu?.15:.6));const t0=Date.now();clearInterval(ticker);
     ticker=setInterval(()=>{const sec=(Date.now()-t0)/1000,p=Math.min(95,sec/est*100);setProg(p);
       say(`Step 2 of 2: Listening and writing subtitles… about ${p.toFixed(0)}% done${sec>est?' (almost there)':''}. You can keep editing other things.`)},700)}
-  if(m.type==='done'){clearInterval(ticker);setProg(100);const nc=toCues(m.chunks);snap();cues=nc;sel=-1;changed();if(nc.length)showTab('lines');
+  if(m.type==='done')finishCues(m.chunks);
+}
+function finishCues(chunks){{clearInterval(ticker);setProg(100);const nc=toCues(chunks);snap();cues=nc;sel=-1;changed();if(nc.length)showTab('lines');
     const all=nc.map(c=>c.t).join(' '),L=$('lang').value;let warn='';
     if(L==='hindi'&&/[؀-ۿ]/.test(all)&&!/[ऀ-ॿ]/.test(all))warn=' The text came out in Urdu script. Choose Hindi as the language and “Best” quality, then try again.';
     else if(L==='hindi'&&!/[ऀ-ॿ]/.test(all)&&$('task').value==='transcribe')warn=' The text is not in Hindi letters. Check that the language is Hindi and use “Best” quality.';
     else if(L==='gujarati'&&!/[઀-૿]/.test(all)&&$('task').value==='transcribe')warn=' The text is not in Gujarati letters. Check that the language is Gujarati and use “Best” quality.';
-    say(nc.length?`Done! ${nc.length} subtitle lines in ${Math.round((Date.now()-started)/1000)} seconds. Play the video to check them, fix any words, then download.${warn}`:'No speech was found in this video.',nc.length&&!warn?'ok':(warn?'err':''));finish();modelNote()}
+    say(nc.length?`Done! ${nc.length} subtitle lines in ${Math.round((Date.now()-started)/1000)} seconds. Play the video to check them, fix any words, then download.${warn}`:'No speech was found in this video.',nc.length&&!warn?'ok':(warn?'err':''));finish();modelNote()}}
+function onEngineErr(m){{
   if(m.type==='error'){clearInterval(ticker);const net=/fetch|network|Failed|CSP|Content Security|import/i.test(m.msg);
     if(preloading){preloading=false;if(worker){worker.terminate();worker=null}if(pendingRun){pendingRun=false;return fail(net?'Could not download the AI. Check your internet connection and try again.':'Something went wrong while starting the AI: '+m.msg)}return}
-    fail(net?'Could not download the AI. Check your internet connection and try again.':'Something went wrong while making subtitles: '+m.msg)}}
+    fail(net?'Could not download the AI. Check your internet connection and try again.':'Something went wrong while making subtitles: '+m.msg)}}}
 function job(extra){return Object.assign({cache:/^https?:/.test(location.protocol),model:$('model').value,task:$('task').value,language:$('lang').value},extra||{})}
 let mainT=null;
 async function ensureEngine(){if(worker||mainT)return true;
@@ -816,13 +821,14 @@ function startWorker(){return new Promise(res=>{let w;try{w=new Worker(URL.creat
   w.onmessage=({data})=>{if(data.type==='ready'){clearTimeout(to);w.onmessage=({data:m})=>onEngine(m);w.onerror=e=>{e.preventDefault&&e.preventDefault();fail('The AI stopped unexpectedly. Please try again.')};res(w)}};
   w.onerror=e=>{e.preventDefault&&e.preventDefault();clearTimeout(to);w.terminate();res(null)}})}
 /* start the AI in the background when it is already saved on this device, so "Make subtitles" is quick */
-async function maybePreload(){const m=$('model').value;if(busy||preloading||loadedModel===m||!pcm)return;if(!(await isCached(m)))return;
+async function maybePreload(){const m=$('model').value;if(m==='cloud')return;if(busy||preloading||loadedModel===m||!pcm)return;if(!(await isCached(m)))return;
   if(!(await ensureEngine()))return;preloading=true;$('mdlMsg').textContent='Getting the AI ready in the background…';$('mdlMsg').className='msg';post(job({preload:true}))}
 let pendingRun=false;
 function sendJob(){const audio=pcm.slice();post(job({audio}),[audio.buffer])}
 $('bGen').onclick=async()=>{if(busy||!pcm)return;
   if(cues.length&&$('bGen').dataset.arm!=='1'){$('bGen').dataset.arm='1';$('bGen').textContent='Replace current lines? Click again';setTimeout(()=>{$('bGen').dataset.arm='';if(!busy)$('bGen').textContent='Make subtitles'},3500);return}
   $('bGen').dataset.arm='';$('bGen').textContent='Working…';busy=true;$('bGen').disabled=true;setProg(0);started=Date.now();
+  if(isCloud())return runCloud();
   wasCached=await isCached($('model').value);say(wasCached?'Step 1 of 2: Starting the AI from this device…':`Step 1 of 2: Downloading the AI (${sizeOf()}, first time only)…`);
   if(!(await ensureEngine()))return fail('Could not start the AI. Check your internet connection, then try again.');
   if(preloading){pendingRun=true;return}
@@ -837,6 +843,30 @@ function toCues(chunks){const out=[];let last='',rep=0;chunks.forEach((ch,i)=>{l
   const words=t.split(/\s+/),parts=[];let p='';for(const w of words){if((p+' '+w).trim().length>42&&p){parts.push(p);p=w}else p=(p+' '+w).trim()}if(p)parts.push(p);
   const tot=parts.reduce((a,x)=>a+x.length,0);let cs=s;parts.forEach(x=>{const d=(e-s)*x.length/tot;out.push({s:cs,e:cs+d,t:x});cs+=d})});return out}
 
+
+/* ---------- Cloud AI (server: Whisper large-v3 through our small backend) ---------- */
+const CLOUD_API='';  // set to the Worker URL, e.g. https://freesubtitlemaker-api.<name>.workers.dev
+if(!CLOUD_API){const o=$('optCloud');if(o)o.remove()}else{let saved=null;try{saved=JSON.parse(localStorage.getItem(SKEY)||'{}').model}catch(e){}if(!saved){$('model').value='cloud';tip()}}
+const isCloud=()=>$('model').value==='cloud';
+function wavOf(f32){const n=f32.length,b=new ArrayBuffer(44+n*2),v=new DataView(b);const w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,16000,true);v.setUint32(28,32000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++){const x=Math.max(-1,Math.min(1,f32[i]));v.setInt16(44+i*2,x<0?x*32768:x*32767,true)}return new Blob([b],{type:'audio/wav'})}
+/* cut audio into parts of about 10 minutes, at the quietest moment near each cut */
+function parts(pcm){const SR=16000,max=600*SR,out=[];let st=0;
+  while(st<pcm.length){let en=Math.min(pcm.length,st+max);
+    if(en<pcm.length){let best=en,bv=Infinity;for(let c=en-8*SR;c<en;c+=SR/20){let e=0;for(let j=c;j<c+SR/20;j++)e+=pcm[j]*pcm[j];if(e<bv){bv=e;best=c}}en=best}
+    out.push([st,en]);st=en}return out}
+async function runCloud(){
+  const ps=parts(pcm),all=[];say('Sending the audio to the AI… (only the sound is sent, never the video)');setProg(2);
+  for(let i=0;i<ps.length;i++){const [a,b]=ps[i],off=a/16000,sec=(b-a)/16000;
+    const fd=new FormData();fd.append('audio',wavOf(pcm.subarray(a,b)),'audio.wav');fd.append('seconds',String(Math.ceil(sec)));fd.append('language',LCODE[$('lang').value]||'');fd.append('task',$('task').value);
+    say(ps.length>1?`Writing subtitles with the AI… part ${i+1} of ${ps.length}`:'Writing subtitles with the AI…');
+    const base=i/ps.length*100,span=100/ps.length,t0=Date.now();clearInterval(ticker);ticker=setInterval(()=>setProg(Math.min(base+span*.95,base+span*(1-Math.exp(-(Date.now()-t0)/6000)))),300);
+    let r,d;try{r=await fetch(CLOUD_API.replace(/\/$/,'')+'/transcribe',{method:'POST',body:fd});d=await r.json()}catch(e){clearInterval(ticker);return fail('Could not reach the AI server. Check your internet connection, or choose an “On this device” quality and try again.')}
+    clearInterval(ticker);if(!r.ok)return fail(d&&d.error?d.error:'The AI server had a problem. Please try again.');
+    for(const g of d.segments||[]){if(g.no_speech_prob>0.85)continue;all.push({timestamp:[g.start+off,g.end+off],text:g.text||''})}
+    setProg(base+span)}
+  finishCues(all)}
 /* ---------- restore ---------- */
 try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&Array.isArray(d.cues)){cues=d.cues.filter(c=>typeof c.s==='number'&&typeof c.e==='number').map(c=>({s:c.s,e:c.e,t:String(c.t||''),...(c.st&&typeof c.st==='object'?{st:c.st}:{})}));mediaName=d.mediaName||mediaName;mediaKey=d.mediaKey||'';
   if(cues.length)$('stat').textContent=`Restored ${cues.length} lines from last session`}}catch(e){}
