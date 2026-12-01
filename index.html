@@ -845,7 +845,7 @@ function toCues(chunks){const out=[];let last='',rep=0;chunks.forEach((ch,i)=>{l
 
 
 /* ---------- Cloud AI (server: Whisper large-v3 through our small backend) ---------- */
-const CLOUD_API='';  // set to the Worker URL, e.g. https://freesubtitlemaker-api.<name>.workers.dev
+const CLOUD_API='https://freesubtitlemaker.khantnipen.workers.dev';  // set to the Worker URL, e.g. https://freesubtitlemaker-api.<name>.workers.dev
 if(!CLOUD_API){const o=$('optCloud');if(o)o.remove()}else{let saved=null;try{saved=JSON.parse(localStorage.getItem(SKEY)||'{}').model}catch(e){}if(!saved){$('model').value='cloud';tip()}}
 const isCloud=()=>$('model').value==='cloud';
 function wavOf(f32){const n=f32.length,b=new ArrayBuffer(44+n*2),v=new DataView(b);const w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
