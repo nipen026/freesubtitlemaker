@@ -292,9 +292,9 @@ footer{background:var(--soft)}
       <div class="row">
         <label>Spoken language<select id="lang"></select></label>
         <label>Quality<select id="model">
-          <option value="onnx-community/whisper-tiny">Fast (40 MB, rough)</option>
-          <option value="onnx-community/whisper-base">Balanced (80 MB)</option>
-          <option value="onnx-community/whisper-small" selected>Best, recommended for Hindi and Gujarati (250 MB)</option>
+          <option value="onnx-community/whisper-tiny">Fast (smallest download, rough)</option>
+          <option value="onnx-community/whisper-base">Balanced</option>
+          <option value="onnx-community/whisper-small" selected>Best, recommended for Hindi and Gujarati</option>
         </select></label>
         <label>Subtitles in<select id="task"><option value="transcribe">Same language as spoken</option><option value="translate">English (translate)</option></select></label>
         <label>&nbsp;<button id="bGen" class="pri" disabled>Make subtitles</button></label>
@@ -779,11 +779,11 @@ const MKEY='fsm-ready-models';
 function readyModels(){try{return JSON.parse(localStorage.getItem(MKEY)||'[]')}catch(e){return[]}}
 function markReady(m){try{const r=readyModels();if(!r.includes(m)){r.push(m);localStorage.setItem(MKEY,JSON.stringify(r))}}catch(e){}}
 async function isCached(m){if(readyModels().includes(m))return true;try{if(!window.caches)return false;const c=await caches.open('transformers-cache');const k=await c.keys();return k.some(r=>r.url.includes(m+'/'))}catch(e){return false}}
-const sizeOf=()=>$('model').selectedOptions[0].text.match(/\d+ MB/)?.[0]||'';
+const sizeOf=()=>'one-time download';
 async function modelNote(){const m=$('model').value,el=$('mdlMsg');
   if(loadedModel===m){el.textContent='✓ The AI is ready. Press “Make subtitles”.';el.className='msg ok';return}
   if(await isCached(m)){el.textContent='✓ The AI is already saved on this device, so it starts in a few seconds.';el.className='msg ok'}
-  else{el.textContent=`The first time, the AI downloads once (${sizeOf()}). After that it is saved on this device and starts quickly.`;el.className='msg'}}
+  else{el.textContent=`The first time, the AI downloads once (Fast is the smallest, Best the largest). After that it is saved on this device and starts quickly.`;el.className='msg'}}
 $('model').onchange=()=>{modelNote();maybePreload()};
 function setProg(p){$('prog').style.width=Math.max(0,Math.min(100,p))+'%'}
 function say(t,cls){const m=$('aiMsg');m.textContent=t;m.className='msg'+(cls?' '+cls:'')}
